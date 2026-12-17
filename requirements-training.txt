@@ -1,0 +1,3 @@
+-c requirements-training-lock.txt
+numpy
+scikit-learn

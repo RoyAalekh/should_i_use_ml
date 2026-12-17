@@ -1,4 +1,4 @@
-name: Decision and standalone checks
+name: Code and standalone checks
 
 on:
   push:
@@ -21,11 +21,19 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Install the pinned type checker
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check JavaScript contracts
+        run: npm run typecheck
       - name: Check independent Python expectations
         run: python tests/verify_fixtures.py
       - name: Rebuild standalone application
         run: python build_standalone.py
       - name: Require the checked-in build to match
-        run: git diff --exit-code -- standalone.html
+        run: git diff --exit-code -- config.js standalone.html
+      - name: Check offline assets and project conventions
+        run: python scripts/check_project.py
+      - name: Check build failure paths
+        run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Run policy and app regression tests
-        run: node --test tests/*.test.cjs
+        run: npm test

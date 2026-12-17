@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "skipLibCheck": false
+  },
+  "files": [
+    "contracts.d.ts",
+    "config.js",
+    "decision.js",
+    "content.js",
+    "diagnostics.js",
+    "url-state.js",
+    "result-view.js",
+    "sharing.js",
+    "app.js"
+  ]
+}

@@ -1,125 +1,181 @@
-/* Auditable policy for supervised-prediction experiment triage.
- * The original model is a synthetic diagnostic, not a probability of project success.
- * Policy thresholds are design assumptions, not empirically validated cutoffs.
- */
-(function (root, factory) {
-  'use strict';
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  if (root) root.ML_DECISION = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+// @ts-check
+(function (root) {
   'use strict';
 
-  const FEATURES = Object.freeze([
-    'data_scale', 'prediction_repetition', 'target_quality', 'pattern_complexity',
-    'rule_solution', 'generalization_need', 'feedback_loop', 'sql_sufficiency',
-    'ai_pressure', 'distribution_stability'
-  ]);
-  const POLICY_VERSION = '0.1.0';
-  const DEFAULT_POLICY = Object.freeze({
-    min_target_quality: 2,
-    min_score: 0.55,
-    baseline_cutoff: 3,
-    require_feedback: true,
-    review_shift: true
-  });
+  /** @typedef {import('./contracts').Answers} Answers */
+  /** @typedef {import('./contracts').PolicyConfig} PolicyConfig */
+  /** @typedef {import('./contracts').ModelArtifact} ModelArtifact */
+  /** @typedef {import('./contracts').DecisionState} DecisionState */
+  /** @typedef {import('./contracts').ReasonCode} ReasonCode */
+  /** @typedef {import('./contracts').WarningCode} WarningCode */
 
+  /** @type {import('./contracts').Config} */
+  const config = typeof module === 'object' && module
+    ? /** @type {import('./contracts').Config} */ (require('./config.js'))
+    : root.ML_CONFIG;
+  const {FEATURES, ANSWER_SCALE, DEFAULT_POLICY, POLICY_VERSION} = config;
+
+  class InputValidationError extends TypeError {}
+  class ModelValidationError extends TypeError {}
+  class PolicyValidationError extends TypeError {}
+
+  /** @param {unknown} value @returns {value is Record<string, unknown>} */
+  function isRecord(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  /** @param {unknown} value @returns {value is import('./contracts').AnswerValue} */
+  function isAnswer(value) {
+    return typeof value === 'number' && Number.isInteger(value)
+      && value >= ANSWER_SCALE.min && value <= ANSWER_SCALE.max;
+  }
+
+  /** @param {unknown} values @returns {Answers} */
   function validateValues(values) {
-    if (!values || typeof values !== 'object' || Array.isArray(values)) {
-      throw new TypeError('Answers must be an object containing all ten fields.');
-    }
-    const keys = Object.keys(values);
+    if (!isRecord(values)) throw new InputValidationError('Answers must be a complete object.');
     const missing = FEATURES.filter(name => !Object.prototype.hasOwnProperty.call(values, name));
-    const extra = keys.filter(name => !FEATURES.includes(name));
+    const extra = Object.keys(values).filter(name => !FEATURES.some(feature => feature === name));
     if (missing.length || extra.length) {
-      throw new TypeError('Answer all ten questions; unexpected fields are not accepted.' +
-        (missing.length ? ' Missing: ' + missing.join(', ') + '.' : '') +
-        (extra.length ? ' Unexpected: ' + extra.join(', ') + '.' : ''));
+      throw new InputValidationError('Answer keys must match the questionnaire.');
     }
     for (const name of FEATURES) {
-      const value = values[name];
-      if (typeof value !== 'number' || !Number.isFinite(value) || !Number.isInteger(value) || value < 0 || value > 4) {
-        throw new TypeError(name + ' must be an integer answer from 0 to 4.');
+      if (!isAnswer(values[name])) {
+        throw new InputValidationError(name + ' must be an integer from ' + ANSWER_SCALE.min + ' to ' + ANSWER_SCALE.max + '.');
       }
     }
-    return values;
+    return /** @type {Answers} */ (values);
   }
 
+  /** @param {unknown} overrides @returns {PolicyConfig} */
   function validatePolicy(overrides) {
-    if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) {
-      throw new TypeError('Policy configuration must be an object.');
-    }
+    if (!isRecord(overrides)) throw new PolicyValidationError('Policy settings must be an object.');
     for (const key of Object.keys(overrides)) {
-      if (!Object.prototype.hasOwnProperty.call(DEFAULT_POLICY, key)) throw new TypeError('Unknown policy setting: ' + key);
+      if (!Object.prototype.hasOwnProperty.call(DEFAULT_POLICY, key)) {
+        throw new PolicyValidationError('Unknown policy setting: ' + key);
+      }
     }
-    const policy = Object.assign({}, DEFAULT_POLICY, overrides);
-    for (const key of ['min_target_quality', 'baseline_cutoff']) {
-      if (!Number.isInteger(policy[key]) || policy[key] < 0 || policy[key] > 4) throw new TypeError('Invalid policy setting: ' + key);
+    const policy = {...DEFAULT_POLICY, ...overrides};
+    for (const key of Object.keys(DEFAULT_POLICY)) {
+      const setting = /** @type {keyof PolicyConfig} */ (key);
+      const value = policy[setting];
+      if (setting === 'min_score') {
+        if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value >= 1) {
+          throw new PolicyValidationError('min_score must be between zero and one.');
+        }
+      } else if (typeof DEFAULT_POLICY[setting] === 'boolean') {
+        if (typeof value !== 'boolean') throw new PolicyValidationError('Invalid policy setting: ' + setting);
+      } else if (!isAnswer(value)) {
+        throw new PolicyValidationError('Invalid policy setting: ' + setting);
+      }
     }
-    if (typeof policy.min_score !== 'number' || !Number.isFinite(policy.min_score) || policy.min_score <= 0 || policy.min_score >= 1) {
-      throw new TypeError('min_score must be finite and strictly between 0 and 1.');
-    }
-    for (const key of ['require_feedback', 'review_shift']) {
-      if (typeof policy[key] !== 'boolean') throw new TypeError('Invalid policy setting: ' + key);
-    }
-    return policy;
+    return Object.freeze(policy);
   }
 
-  function validateModel(model) {
-    if (!model || !Array.isArray(model.features) || model.features.length !== FEATURES.length ||
-        model.features.some((name, i) => name !== FEATURES[i]) || !Number.isFinite(model.intercept)) {
-      throw new TypeError('Model does not match the ten-question schema.');
+  /** @param {unknown} candidate @returns {ModelArtifact} */
+  function validateModel(candidate) {
+    if (!isRecord(candidate) || !Array.isArray(candidate.features)
+        || candidate.features.length !== FEATURES.length
+        || candidate.features.some((name, index) => name !== FEATURES[index])
+        || typeof candidate.intercept !== 'number' || !Number.isFinite(candidate.intercept)
+        || typeof candidate.version !== 'string' || !candidate.version) {
+      throw new ModelValidationError('Model schema is invalid.');
     }
+    const coefficients = candidate.coefficients;
+    if (!isRecord(coefficients)) throw new ModelValidationError('Model coefficients are missing.');
     for (const name of FEATURES) {
-      if (!model.coefficients || !Number.isFinite(model.coefficients[name])) throw new TypeError('Missing or invalid model coefficient: ' + name);
+      if (typeof coefficients[name] !== 'number' || !Number.isFinite(coefficients[name])) {
+        throw new ModelValidationError('Invalid model coefficient: ' + name);
+      }
     }
+    const metrics = candidate.metrics;
+    if (!isRecord(metrics) || !['holdout_rows', 'accuracy_0_5', 'roc_auc', 'brier', 'positive_rate']
+      .every(key => typeof metrics[key] === 'number' && Number.isFinite(metrics[key]))) {
+      throw new ModelValidationError('Model metrics are invalid.');
+    }
+    if (typeof candidate.training_rows !== 'number' || !Number.isInteger(candidate.training_rows)
+        || candidate.training_rows < 0 || !Number.isInteger(metrics.holdout_rows)
+        || Number(metrics.holdout_rows) < 0) {
+      throw new ModelValidationError('Model row counts are invalid.');
+    }
+    if (typeof candidate.seed !== 'number' || !Number.isInteger(candidate.seed)
+        || !['name', 'model_type', 'training_data', 'disclosure'].every(key => typeof candidate[key] === 'string')) {
+      throw new ModelValidationError('Model metadata is invalid.');
+    }
+    return /** @type {ModelArtifact} */ (/** @type {unknown} */ (candidate));
   }
 
+  /** @param {Answers} values @param {ModelArtifact} model @returns {number} */
+  function scoreLogit(values, model) {
+    return FEATURES.reduce((score, name) => score + model.coefficients[name] * values[name], model.intercept);
+  }
+
+  /** @param {number} value @returns {number} */
+  function sigmoid(value) {
+    return value >= 0 ? 1 / (1 + Math.exp(-value)) : Math.exp(value) / (1 + Math.exp(value));
+  }
+
+  /** @param {unknown} values @param {unknown} model @returns {number} */
   function rawScore(values, model) {
-    validateValues(values);
-    validateModel(model);
-    return FEATURES.reduce((z, name) => z + model.coefficients[name] * values[name], model.intercept);
+    return scoreLogit(validateValues(values), validateModel(model));
   }
 
+  /** @param {unknown} values @param {unknown} model @returns {number} */
   function syntheticScore(values, model) {
-    const z = rawScore(values, model);
-    return z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z));
+    return sigmoid(rawScore(values, model));
   }
 
-  function evaluate(values, model, overrides = {}) {
-    validateValues(values);
+  /** @type {readonly {reason: ReasonCode, state: DecisionState, applies: (values: Answers, policy: PolicyConfig, score: number) => boolean}[]} */
+  const RULES = Object.freeze([
+    {reason: 'target_below_minimum', state: 'clarify_target', applies: (v, p) => v.target_quality < p.min_target_quality},
+    {reason: 'no_feedback', state: 'design_evaluation', applies: (v, p) => p.require_feedback && v.feedback_loop === p.no_feedback_value},
+    {reason: 'shift_with_sparse_feedback', state: 'review_shift', applies: (v, p) => p.review_shift && v.distribution_stability <= p.low_stability_max && v.feedback_loop <= p.sparse_feedback_max},
+    {reason: 'rules_sufficient', state: 'baseline_first', applies: (v, p) => v.rule_solution >= p.baseline_cutoff},
+    {reason: 'sql_sufficient', state: 'baseline_first', applies: (v, p) => v.sql_sufficiency >= p.baseline_cutoff},
+    {reason: 'synthetic_score_below_threshold', state: 'baseline_first', applies: (_v, p, score) => score < p.min_score}
+  ]);
+
+  /** @type {readonly {code: WarningCode, applies: (values: Answers, policy: PolicyConfig) => boolean}[]} */
+  const WARNINGS = Object.freeze([
+    {code: 'small_dataset', applies: (v, p) => v.data_scale <= p.small_dataset_max},
+    {code: 'unstable_distribution', applies: (v, p) => v.distribution_stability <= p.low_stability_max},
+    {code: 'method_pressure', applies: (v, p) => v.ai_pressure >= p.method_pressure_min},
+    {code: 'delayed_feedback', applies: (v, p) => v.feedback_loop === p.delayed_feedback_value}
+  ]);
+
+  /**
+   * @param {unknown} input
+   * @param {unknown} artifact
+   * @param {Partial<PolicyConfig>} [overrides]
+   * @returns {import('./contracts').DecisionResult}
+   */
+  function evaluate(input, artifact, overrides = {}) {
+    const values = validateValues(input);
+    const model = validateModel(artifact);
     const policy = validatePolicy(overrides);
-    const score = syntheticScore(values, model);
-    const reasons = [];
-    const warnings = [];
-    if (values.target_quality < policy.min_target_quality) reasons.push('target_below_minimum');
-    if (policy.require_feedback && values.feedback_loop === 0) reasons.push('no_feedback');
-    if (policy.review_shift && values.distribution_stability <= 1 && values.feedback_loop <= 1) reasons.push('shift_with_sparse_feedback');
-    if (values.rule_solution >= policy.baseline_cutoff) reasons.push('rules_sufficient');
-    if (values.sql_sufficiency >= policy.baseline_cutoff) reasons.push('sql_sufficient');
-    if (score < policy.min_score) reasons.push('synthetic_score_below_threshold');
-
-    let state;
-    if (reasons.includes('target_below_minimum')) state = 'clarify_target';
-    else if (reasons.includes('no_feedback')) state = 'design_evaluation';
-    else if (reasons.includes('shift_with_sparse_feedback')) state = 'review_shift';
-    else if (reasons.includes('rules_sufficient') || reasons.includes('sql_sufficient') || reasons.includes('synthetic_score_below_threshold')) state = 'baseline_first';
-    else state = 'experiment_candidate';
-
-    if (!reasons.length) reasons.push('synthetic_score_supports_experiment');
-    if (values.data_scale <= 1) warnings.push('small_dataset');
-    if (values.distribution_stability <= 1) warnings.push('unstable_distribution');
-    if (values.ai_pressure >= 3) warnings.push('method_pressure');
-    if (values.feedback_loop === 1) warnings.push('delayed_feedback');
-    return {
+    const score = sigmoid(scoreLogit(values, model));
+    const matches = RULES.filter(rule => rule.applies(values, policy, score));
+    const state = matches[0]?.state || 'experiment_candidate';
+    /** @type {ReasonCode[]} */
+    const reasons = matches.length ? matches.map(rule => rule.reason) : ['synthetic_score_supports_experiment'];
+    const warnings = WARNINGS.filter(rule => rule.applies(values, policy)).map(rule => rule.code);
+    return Object.freeze({
       policy_version: POLICY_VERSION,
+      model_version: model.version,
+      effective_policy: policy,
       state,
       eligible_for_experiment: state === 'experiment_candidate',
       synthetic_score: score,
-      reasons,
-      warnings
-    };
+      reasons: Object.freeze(reasons),
+      warnings: Object.freeze(warnings)
+    });
   }
 
-  return Object.freeze({FEATURES, POLICY_VERSION, DEFAULT_POLICY, validateValues, rawScore, syntheticScore, evaluate});
-});
+  /** @type {import('./contracts').DecisionEngine} */
+  const api = Object.freeze({
+    FEATURES, POLICY_VERSION, DEFAULT_POLICY,
+    InputValidationError, ModelValidationError, PolicyValidationError,
+    validateValues, validateModel, validatePolicy, rawScore, syntheticScore, evaluate
+  });
+  if (typeof module === 'object' && module) module.exports = api;
+  root.ML_DECISION = api;
+})(globalThis);

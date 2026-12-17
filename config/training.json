@@ -1,0 +1,28 @@
+{
+  "name": "should-i-use-ml-v1",
+  "version": "1.0.0",
+  "n_samples": 12000,
+  "seed": 731,
+  "test_fraction": 0.25,
+  "regularization_c": 1.0,
+  "max_iter": 2000,
+  "noise_std": 1.35,
+  "intercept": -4.15,
+  "coefficients": {
+    "data_scale": 0.52,
+    "prediction_repetition": 0.68,
+    "target_quality": 0.92,
+    "pattern_complexity": 0.58,
+    "rule_solution": -1.02,
+    "generalization_need": 0.66,
+    "feedback_loop": 0.34,
+    "sql_sufficiency": -0.88,
+    "ai_pressure": -0.44,
+    "distribution_stability": 0.43
+  },
+  "interactions": [
+    {"left": "target_quality", "right": "prediction_repetition", "coefficient": 0.10, "complement": false},
+    {"left": "data_scale", "right": "pattern_complexity", "coefficient": 0.07, "complement": false},
+    {"left": "distribution_stability", "right": "target_quality", "coefficient": -0.11, "complement": true}
+  ]
+}

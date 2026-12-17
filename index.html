@@ -4,16 +4,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f2f2ee" />
-  <meta name="description" content="Answer ten questions and see whether machine learning is worth trying for your problem." />
-  <meta property="og:title" content="Should I Use ML?" />
-  <meta property="og:description" content="Ten questions about your data and problem. Check prerequisites and choose the next evaluation step." />
-  <title>Should I Use ML?</title>
+  <meta name="description" content="Assess prerequisites for an offline supervised learning experiment." />
+  <meta property="og:title" content="ML experiment readiness" />
+  <meta property="og:description" content="Assess the target, data, evaluation plan and baseline before an ML experiment." />
+  <title>ML experiment readiness</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#quizSection">Should I use ML?</a>
+    <a class="brand" href="#quizSection">ML experiment readiness</a>
     <nav aria-label="Site links">
       <button class="plain-button" id="aboutBtn" type="button">how it works</button>
       <a href="https://github.com/RoyAalekh/should_i_use_ml">source</a>
@@ -22,14 +22,14 @@
 
   <main>
     <section class="intro" id="quizSection">
-      <div class="intro-code">10 QUESTIONS</div>
-      <h1>Do you actually need machine learning?</h1>
-      <p class="intro-copy">Answer ten questions about your data and the problem. Check prerequisites and choose a next step for a supervised prediction problem.</p>
-      <p class="intro-note">This questionnaire supports offline evaluation planning. It does not predict project success or approve deployment.</p>
+      <div class="intro-code" id="questionCount"></div>
+      <h1>Assess readiness for an ML experiment.</h1>
+      <p class="intro-copy">Assess the target, data, evaluation plan and baseline for a supervised prediction problem.</p>
+      <p class="intro-note">Scope: offline evaluation planning. Project outcomes and deployment readiness require external evidence.</p>
     </section>
 
     <section class="example-controls" aria-label="Illustrative examples">
-      <p>Try an example, or answer the questions for your own project.</p>
+      <p>Load an example or complete the questionnaire.</p>
       <button class="secondary" id="counterexampleBtn" type="button">Load undefined-target example</button>
       <button class="secondary" id="candidateBtn" type="button">Load experiment example</button>
       <p id="exampleLabel" class="tiny" aria-live="polite"></p>
@@ -37,29 +37,29 @@
     <p id="formError" class="form-error hidden" role="alert" tabindex="-1"></p>
     <form id="mlForm" class="form" autocomplete="off" novalidate>
       <fieldset class="question" data-feature="data_scale">
-        <legend><span>01</span><b>How much historical data do you have?</b></legend>
+        <legend><span>01</span><b>How much historical data is available?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="data_scale" value="0"><span><b>&lt; 100 rows</b><small>check signal and effective sample size</small></span></label>
-          <label><input type="radio" name="data_scale" value="1"><span><b>100 to 1k</b><small>could still be enough for something simple</small></span></label>
-          <label><input type="radio" name="data_scale" value="2"><span><b>1k to 100k</b><small>now we have something to work with</small></span></label>
-          <label><input type="radio" name="data_scale" value="3"><span><b>100k to 1m</b><small>plenty, if it is useful data</small></span></label>
-          <label><input type="radio" name="data_scale" value="4"><span><b>1m+</b><small>quality and relevance still matter</small></span></label>
+          <label><input type="radio" name="data_scale" value="0"><span><b>&lt; 100 rows</b><small>review signal and effective sample size</small></span></label>
+          <label><input type="radio" name="data_scale" value="1"><span><b>100 to 1k</b><small>review label quality and uncertainty</small></span></label>
+          <label><input type="radio" name="data_scale" value="2"><span><b>1k to 100k</b><small>check coverage and label quality</small></span></label>
+          <label><input type="radio" name="data_scale" value="3"><span><b>100k to 1m</b><small>check relevance and class balance</small></span></label>
+          <label><input type="radio" name="data_scale" value="4"><span><b>1m+</b><small>check quality and relevance</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="prediction_repetition">
-        <legend><span>02</span><b>How often will you make this decision?</b></legend>
+        <legend><span>02</span><b>How often is the decision made?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="prediction_repetition" value="0"><span><b>Once</b><small>value may still be high</small></span></label>
-          <label><input type="radio" name="prediction_repetition" value="1"><span><b>Monthly</b><small>cost per decision still matters</small></span></label>
-          <label><input type="radio" name="prediction_repetition" value="2"><span><b>Daily</b><small>automation starts to matter</small></span></label>
+          <label><input type="radio" name="prediction_repetition" value="0"><span><b>Once</b><small>one decision</small></span></label>
+          <label><input type="radio" name="prediction_repetition" value="1"><span><b>Monthly</b><small>periodic decisions</small></span></label>
+          <label><input type="radio" name="prediction_repetition" value="2"><span><b>Daily</b><small>daily decisions</small></span></label>
           <label><input type="radio" name="prediction_repetition" value="3"><span><b>Hourly</b><small>frequent decisions</small></span></label>
           <label><input type="radio" name="prediction_repetition" value="4"><span><b>Constantly</b><small>many repeated decisions</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="target_quality">
-        <legend><span>03</span><b>Can you clearly measure the thing you want to predict?</b></legend>
+        <legend><span>03</span><b>How clearly is the prediction target defined?</b></legend>
         <div class="choices">
           <label><input type="radio" name="target_quality" value="0"><span><b>No</b><small>define an observable target first</small></span></label>
           <label><input type="radio" name="target_quality" value="1"><span><b>Not really</b><small>people define it differently</small></span></label>
@@ -72,52 +72,52 @@
       <fieldset class="question" data-feature="pattern_complexity">
         <legend><span>04</span><b>How complicated is the relationship between inputs and outcome?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="pattern_complexity" value="0"><span><b>Basically one rule</b><small>if x &gt; 7, do the thing</small></span></label>
-          <label><input type="radio" name="pattern_complexity" value="1"><span><b>Mostly simple</b><small>compare a simple model or rule</small></span></label>
-          <label><input type="radio" name="pattern_complexity" value="2"><span><b>Mixed</b><small>a few things interact</small></span></label>
-          <label><input type="radio" name="pattern_complexity" value="3"><span><b>Messy</b><small>many things interact</small></span></label>
-          <label><input type="radio" name="pattern_complexity" value="4"><span><b>Very messy</b><small>check whether useful signal exists</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="0"><span><b>Basically one rule</b><small>one explicit threshold or condition</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="1"><span><b>Mostly simple</b><small>a few explicit relationships</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="2"><span><b>Mixed</b><small>several interacting factors</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="3"><span><b>Messy</b><small>many interacting factors</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="4"><span><b>Very messy</b><small>complex or unclear relationships</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="rule_solution">
         <legend><span>05</span><b>How much can simple rules already solve?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="rule_solution" value="0"><span><b>Almost none</b><small>rules are not helping much</small></span></label>
-          <label><input type="radio" name="rule_solution" value="1"><span><b>About 25%</b><small>still a lot left</small></span></label>
-          <label><input type="radio" name="rule_solution" value="2"><span><b>About 50%</b><small>worth comparing</small></span></label>
-          <label><input type="radio" name="rule_solution" value="3"><span><b>About 80%</b><small>do not ignore the boring solution</small></span></label>
+          <label><input type="radio" name="rule_solution" value="0"><span><b>Almost none</b><small>limited baseline coverage</small></span></label>
+          <label><input type="radio" name="rule_solution" value="1"><span><b>About 25%</b><small>substantial remaining gap</small></span></label>
+          <label><input type="radio" name="rule_solution" value="2"><span><b>About 50%</b><small>measure the remaining gap</small></span></label>
+          <label><input type="radio" name="rule_solution" value="3"><span><b>About 80%</b><small>measure baseline errors</small></span></label>
           <label><input type="radio" name="rule_solution" value="4"><span><b>Almost all of it</b><small>measure the baseline first</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="generalization_need">
-        <legend><span>06</span><b>Will it need to handle new cases it has never seen?</b></legend>
+        <legend><span>06</span><b>How often are new cases expected?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="generalization_need" value="0"><span><b>No</b><small>a lookup may be enough</small></span></label>
+          <label><input type="radio" name="generalization_need" value="0"><span><b>No</b><small>known cases only</small></span></label>
           <label><input type="radio" name="generalization_need" value="1"><span><b>Rarely</b><small>mostly known cases</small></span></label>
-          <label><input type="radio" name="generalization_need" value="2"><span><b>Sometimes</b><small>could go either way</small></span></label>
-          <label><input type="radio" name="generalization_need" value="3"><span><b>Usually</b><small>this starts to look like prediction</small></span></label>
-          <label><input type="radio" name="generalization_need" value="4"><span><b>Yes, constantly</b><small>new cases all day</small></span></label>
+          <label><input type="radio" name="generalization_need" value="2"><span><b>Sometimes</b><small>some new cases</small></span></label>
+          <label><input type="radio" name="generalization_need" value="3"><span><b>Usually</b><small>frequent new cases</small></span></label>
+          <label><input type="radio" name="generalization_need" value="4"><span><b>Yes, constantly</b><small>continuous new cases</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="feedback_loop">
-        <legend><span>07</span><b>Will you see what happened after the prediction?</b></legend>
+        <legend><span>07</span><b>How often will outcome feedback be available?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="feedback_loop" value="0"><span><b>Never</b><small>then you will not know when it goes bad</small></span></label>
+          <label><input type="radio" name="feedback_loop" value="0"><span><b>Never</b><small>evaluation evidence unavailable</small></span></label>
           <label><input type="radio" name="feedback_loop" value="1"><span><b>Maybe yearly</b><small>plan for delayed outcomes</small></span></label>
-          <label><input type="radio" name="feedback_loop" value="2"><span><b>Sometimes</b><small>better than nothing</small></span></label>
-          <label><input type="radio" name="feedback_loop" value="3"><span><b>Regularly</b><small>good</small></span></label>
-          <label><input type="radio" name="feedback_loop" value="4"><span><b>Continuously</b><small>very good</small></span></label>
+          <label><input type="radio" name="feedback_loop" value="2"><span><b>Sometimes</b><small>intermittent outcomes</small></span></label>
+          <label><input type="radio" name="feedback_loop" value="3"><span><b>Regularly</b><small>regular outcomes</small></span></label>
+          <label><input type="radio" name="feedback_loop" value="4"><span><b>Continuously</b><small>continuous outcomes</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="sql_sufficiency">
         <legend><span>08</span><b>Could SQL, a dashboard, or a simple calculation solve it?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="sql_sufficiency" value="0"><span><b>No</b><small>fair enough</small></span></label>
-          <label><input type="radio" name="sql_sufficiency" value="1"><span><b>Probably not</b><small>prediction may add something</small></span></label>
+          <label><input type="radio" name="sql_sufficiency" value="0"><span><b>No</b><small>baseline appears insufficient</small></span></label>
+          <label><input type="radio" name="sql_sufficiency" value="1"><span><b>Probably not</b><small>measure the remaining gap</small></span></label>
           <label><input type="radio" name="sql_sufficiency" value="2"><span><b>Maybe</b><small>test the simplest credible solution</small></span></label>
           <label><input type="radio" name="sql_sufficiency" value="3"><span><b>Probably</b><small>verify its remaining limitations</small></span></label>
           <label><input type="radio" name="sql_sufficiency" value="4"><span><b>Yes</b><small>measure this baseline first</small></span></label>
@@ -127,34 +127,34 @@
       <fieldset class="question" data-feature="ai_pressure">
         <legend><span>09</span><b>Is ML being pushed before the problem is clear?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="ai_pressure" value="0"><span><b>No</b><small>healthy</small></span></label>
-          <label><input type="radio" name="ai_pressure" value="1"><span><b>A little</b><small>someone mentioned it once</small></span></label>
-          <label><input type="radio" name="ai_pressure" value="2"><span><b>Somewhat</b><small>it has appeared in slides</small></span></label>
+          <label><input type="radio" name="ai_pressure" value="0"><span><b>No</b><small>problem defined first</small></span></label>
+          <label><input type="radio" name="ai_pressure" value="1"><span><b>A little</b><small>limited method preference</small></span></label>
+          <label><input type="radio" name="ai_pressure" value="2"><span><b>Somewhat</b><small>method preference present</small></span></label>
           <label><input type="radio" name="ai_pressure" value="3"><span><b>Yes</b><small>the solution arrived first</small></span></label>
-          <label><input type="radio" name="ai_pressure" value="4"><span><b>Very much</b><small>it is already in the OKRs</small></span></label>
+          <label><input type="radio" name="ai_pressure" value="4"><span><b>Very much</b><small>method selected in advance</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="distribution_stability">
         <legend><span>10</span><b>Will future data look reasonably similar to past data?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="distribution_stability" value="0"><span><b>No</b><small>everything changes all the time</small></span></label>
-          <label><input type="radio" name="distribution_stability" value="1"><span><b>Not much</b><small>expect trouble</small></span></label>
-          <label><input type="radio" name="distribution_stability" value="2"><span><b>Somewhat</b><small>monitor it</small></span></label>
-          <label><input type="radio" name="distribution_stability" value="3"><span><b>Mostly</b><small>good enough to test</small></span></label>
-          <label><input type="radio" name="distribution_stability" value="4"><span><b>Very stable</b><small>nice problem to have</small></span></label>
+          <label><input type="radio" name="distribution_stability" value="0"><span><b>No</b><small>large expected shifts</small></span></label>
+          <label><input type="radio" name="distribution_stability" value="1"><span><b>Not much</b><small>substantial expected shifts</small></span></label>
+          <label><input type="radio" name="distribution_stability" value="2"><span><b>Somewhat</b><small>some expected shifts</small></span></label>
+          <label><input type="radio" name="distribution_stability" value="3"><span><b>Mostly</b><small>limited expected shifts</small></span></label>
+          <label><input type="radio" name="distribution_stability" value="4"><span><b>Very stable</b><small>minimal expected shifts</small></span></label>
         </div>
       </fieldset>
 
       <div class="submit-row">
-        <div><div class="submit-label">DONE?</div><p>All ten answers are required. Shared result links include your answers.</p></div>
+        <div><div class="submit-label">DONE?</div><p>Complete every answer. Shared links include the selected answers.</p></div>
         <button id="submitBtn" class="primary" type="submit">Check</button>
       </div>
     </form>
 
     <section class="result hidden" id="resultSection" aria-live="polite">
       <div class="result-head">
-        <div><div class="section-code">RESULT</div><div class="status" id="stamp">MAYBE</div></div>
+        <div><div class="section-code">RESULT</div><div class="status" id="stamp"></div></div>
         <button class="plain-button" id="editBtn" type="button">change answers</button>
       </div>
 
@@ -170,37 +170,43 @@
       </div>
 
       <details class="diagnostic">
-        <summary id="diagnosticSummary">Inspect the synthetic model score and its contributions</summary>
-        <p>The original logistic regression remains available for inspection. It learned labels created by a hand-written synthetic rubric. Its score is not a calibrated probability that a real project will benefit from ML.</p>
+        <summary id="diagnosticSummary">Synthetic diagnostic and contributions</summary>
+        <p>The logistic regression was fitted to labels generated by a synthetic rubric. External project validity remains unmeasured.</p>
         <div class="score-block">
           <div class="probability" id="probability">-</div>
           <div class="prob-copy"><div class="prob-label">Synthetic diagnostic score on a 0 to 1 scale</div><div class="meter" aria-hidden="true"><div class="meter-fill" id="meterFill"></div></div></div>
         </div>
-        <p class="tiny">The policy decision above takes precedence over this score. The score is never a deployment recommendation.</p>
+        <p class="tiny">The policy prerequisites determine the action above. The diagnostic describes the fitted synthetic model.</p>
         <div class="evidence-grid">
           <section><h3>Raised synthetic score</h3><div id="forEvidence" class="evidence-list"></div></section>
           <section><h3>Lowered synthetic score</h3><div id="againstEvidence" class="evidence-list"></div></section>
         </div>
-        <details class="math"><summary>Inspect the equation</summary><p>Contributions are changes in model log-odds relative to all answers being 2. They explain the fitted score, not causal effects and not the policy decision.</p><pre id="equation"></pre></details>
+        <details class="math"><summary>Inspect the equation</summary><p id="referenceSummary"></p><pre id="equation"></pre></details>
       </details>
     </section>
   </main>
 
-  <footer><p><strong>Should I use ML?</strong></p><p>Sometimes the answer is SQL.</p></footer>
+  <footer><p><strong>ML experiment readiness</strong></p><p>Targets. Baselines. Evaluation.</p></footer>
 
   <dialog id="aboutDialog">
     <div class="dialog-head"><div class="section-code">HOW IT WORKS</div><button class="dialog-close" id="closeDialog" aria-label="Close">close</button></div>
-    <h2>Prerequisites before a score.</h2>
-    <p>This tool supports supervised prediction planning. Clustering, exploration and other unsupervised tasks need a different assessment of objectives and evaluation.</p>
-    <p>Policy 0.1.0 first asks for a shared target, an evaluation plan, and a response to changing data with sparse feedback. It then checks simpler solutions. Passing these checks may support a controlled offline experiment; it never approves deployment.</p>
-    <p>The original logistic regression was trained on 9,000 synthetic scenarios and tested on 3,000 more from the same generator. The published metrics below measure agreement with those synthetic labels. They provide no direct evidence of real-project benefit, calibration or business value.</p>
-    <p>The policy thresholds are explicit design assumptions: target quality at least 2; feedback required; review low stability with sparse feedback; baseline first when rules or SQL reach 3; otherwise consider an experiment when the synthetic score reaches 0.55. These choices need stakeholder review and external evaluation.</p>
+    <h2>Decision policy</h2>
+    <p>This questionnaire covers supervised prediction planning. Clustering and exploratory tasks require a separate assessment.</p>
+    <p>The decision checks target clarity, evaluation evidence, changing data and simpler baselines before suggesting an offline experiment.</p>
+    <p id="trainingSummary"></p>
+    <p id="policySummary"></p>
     <div class="metrics" id="metrics"></div>
   </dialog>
 
-  <canvas id="shareCanvas" width="1200" height="630" hidden></canvas>
+  <canvas id="shareCanvas" hidden></canvas>
+  <script src="config.js"></script>
   <script src="model.js"></script>
   <script src="decision.js"></script>
+  <script src="content.js"></script>
+  <script src="diagnostics.js"></script>
+  <script src="url-state.js"></script>
+  <script src="result-view.js"></script>
+  <script src="sharing.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f2f2ee" />
-  <meta name="description" content="Answer ten questions and see whether machine learning is worth trying for your problem." />
-  <meta property="og:title" content="Should I Use ML?" />
-  <meta property="og:description" content="Ten questions about your data and problem. Check prerequisites and choose the next evaluation step." />
-  <title>Should I Use ML?</title>
+  <meta name="description" content="Assess prerequisites for an offline supervised learning experiment." />
+  <meta property="og:title" content="ML experiment readiness" />
+  <meta property="og:description" content="Assess the target, data, evaluation plan and baseline before an ML experiment." />
+  <title>ML experiment readiness</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjMTExMTExIi8+CiAgPHJlY3QgeD0iMTQiIHk9IjE1IiB3aWR0aD0iMzYiIGhlaWdodD0iMiIgZmlsbD0iI2YyZjJlZSIvPgogIDxyZWN0IHg9IjE0IiB5PSIzMSIgd2lkdGg9IjI2IiBoZWlnaHQ9IjIiIGZpbGw9IiNmMmYyZWUiLz4KICA8cmVjdCB4PSIxNCIgeT0iNDciIHdpZHRoPSIzNiIgaGVpZ2h0PSIyIiBmaWxsPSIjZjJmMmVlIi8+CiAgPGNpcmNsZSBjeD0iNDgiIGN5PSIzMiIgcj0iNiIgZmlsbD0iI2RmNGIyNCIvPgo8L3N2Zz4=" type="image/svg+xml" />
   <style>
 :root {
@@ -86,15 +86,14 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
 .prob-label { font-size: 13px; color: var(--muted); }
 .meter { margin-top: 20px; height: 8px; position: relative; background: #d9d9d3; }
 .meter-fill { height: 100%; width: 0; background: var(--accent); transition: width 350ms ease; }
-.meter-mark { position: absolute; left: 50%; top: -5px; width: 1px; height: 18px; background: var(--ink); }
 .verdict-block, .summary-line { display: grid; grid-template-columns: minmax(260px, 0.9fr) 1.7fr; gap: clamp(28px, 6vw, 84px); }
-.verdict-block { margin-top: 70px; padding-top: 26px; border-top: 1px solid var(--ink); }
+.verdict-block { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--ink); }
 .verdict-block h2 { margin: 0; font-size: clamp(28px, 3.6vw, 46px); line-height: 1.04; letter-spacing: -0.04em; font-weight: 500; }
 .verdict-block p { margin: 0; max-width: 690px; font-size: 18px; line-height: 1.45; }
 .summary-line { margin-top: 34px; padding: 24px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .summary-line > span { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 .summary-line strong { font-size: 18px; font-weight: 600; }
-.summary-line p { margin: 7px 0 0; color: var(--muted); max-width: 680px; }
+.summary-line p { margin: 0; color: var(--muted); max-width: 680px; }
 .evidence-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 84px); margin-top: 62px; }
 .evidence-grid h3 { margin: 0 0 22px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
 .evidence-item { padding: 14px 0 16px; border-top: 1px solid var(--line); }
@@ -106,7 +105,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
 .evidence-bar i { display: block; height: 100%; background: var(--accent); }
 .evidence-item.negative .evidence-bar i { background: var(--ink); }
 .evidence-note { margin-top: 8px; color: var(--muted); font-size: 12px; }
-.next-step { margin-top: 62px; padding: 22px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); font-size: 15px; }
+.next-step { margin-top: 35px; padding: 22px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); font-size: 15px; }
 .next-step strong { margin-right: 8px; font-size: 11px; letter-spacing: 0.08em; }
 .actions { display: flex; gap: 10px; margin-top: 28px; }
 .math { margin-top: 62px; max-width: 820px; }
@@ -159,19 +158,15 @@ dialog p { max-width: 610px; }
   .meter-fill { transition: none; }
 }
 
-/* The decision leads; the synthetic diagnostic is secondary. */
 .example-controls { padding: 0 0 32px; }
 .example-controls > p { max-width: 760px; color: var(--muted); }
 .example-controls button { margin: 0 8px 10px 0; }
 .form-error { border: 1px solid var(--accent); padding: 18px; color: #8b2e15; background: #fff7f2; }
 .policy-meta { color: var(--muted); font-size: 12px; margin: 18px 0; }
-.result .verdict-block { margin-top: 30px; }
-.summary-line p { margin: 0; }
 .decision-reasons, .decision-warnings { max-width: 850px; margin-top: 30px; }
 .decision-reasons h3, .decision-warnings h3 { font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; }
 .decision-reasons li, .decision-warnings li { margin: 12px 0; }
 .decision-warnings { color: #474742; }
-.next-step { margin-top: 35px; }
 .next-step p { max-width: 850px; margin: 8px 0 0; font-size: 18px; }
 .diagnostic { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 22px; }
 .diagnostic > summary { cursor: pointer; font-size: 14px; font-weight: 600; }
@@ -188,7 +183,7 @@ dialog p { max-width: 610px; }
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#quizSection">Should I use ML?</a>
+    <a class="brand" href="#quizSection">ML experiment readiness</a>
     <nav aria-label="Site links">
       <button class="plain-button" id="aboutBtn" type="button">how it works</button>
       <a href="https://github.com/RoyAalekh/should_i_use_ml">source</a>
@@ -197,14 +192,14 @@ dialog p { max-width: 610px; }
 
   <main>
     <section class="intro" id="quizSection">
-      <div class="intro-code">10 QUESTIONS</div>
-      <h1>Do you actually need machine learning?</h1>
-      <p class="intro-copy">Answer ten questions about your data and the problem. Check prerequisites and choose a next step for a supervised prediction problem.</p>
-      <p class="intro-note">This questionnaire supports offline evaluation planning. It does not predict project success or approve deployment.</p>
+      <div class="intro-code" id="questionCount"></div>
+      <h1>Assess readiness for an ML experiment.</h1>
+      <p class="intro-copy">Assess the target, data, evaluation plan and baseline for a supervised prediction problem.</p>
+      <p class="intro-note">Scope: offline evaluation planning. Project outcomes and deployment readiness require external evidence.</p>
     </section>
 
     <section class="example-controls" aria-label="Illustrative examples">
-      <p>Try an example, or answer the questions for your own project.</p>
+      <p>Load an example or complete the questionnaire.</p>
       <button class="secondary" id="counterexampleBtn" type="button">Load undefined-target example</button>
       <button class="secondary" id="candidateBtn" type="button">Load experiment example</button>
       <p id="exampleLabel" class="tiny" aria-live="polite"></p>
@@ -212,29 +207,29 @@ dialog p { max-width: 610px; }
     <p id="formError" class="form-error hidden" role="alert" tabindex="-1"></p>
     <form id="mlForm" class="form" autocomplete="off" novalidate>
       <fieldset class="question" data-feature="data_scale">
-        <legend><span>01</span><b>How much historical data do you have?</b></legend>
+        <legend><span>01</span><b>How much historical data is available?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="data_scale" value="0"><span><b>&lt; 100 rows</b><small>check signal and effective sample size</small></span></label>
-          <label><input type="radio" name="data_scale" value="1"><span><b>100 to 1k</b><small>could still be enough for something simple</small></span></label>
-          <label><input type="radio" name="data_scale" value="2"><span><b>1k to 100k</b><small>now we have something to work with</small></span></label>
-          <label><input type="radio" name="data_scale" value="3"><span><b>100k to 1m</b><small>plenty, if it is useful data</small></span></label>
-          <label><input type="radio" name="data_scale" value="4"><span><b>1m+</b><small>quality and relevance still matter</small></span></label>
+          <label><input type="radio" name="data_scale" value="0"><span><b>&lt; 100 rows</b><small>review signal and effective sample size</small></span></label>
+          <label><input type="radio" name="data_scale" value="1"><span><b>100 to 1k</b><small>review label quality and uncertainty</small></span></label>
+          <label><input type="radio" name="data_scale" value="2"><span><b>1k to 100k</b><small>check coverage and label quality</small></span></label>
+          <label><input type="radio" name="data_scale" value="3"><span><b>100k to 1m</b><small>check relevance and class balance</small></span></label>
+          <label><input type="radio" name="data_scale" value="4"><span><b>1m+</b><small>check quality and relevance</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="prediction_repetition">
-        <legend><span>02</span><b>How often will you make this decision?</b></legend>
+        <legend><span>02</span><b>How often is the decision made?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="prediction_repetition" value="0"><span><b>Once</b><small>value may still be high</small></span></label>
-          <label><input type="radio" name="prediction_repetition" value="1"><span><b>Monthly</b><small>cost per decision still matters</small></span></label>
-          <label><input type="radio" name="prediction_repetition" value="2"><span><b>Daily</b><small>automation starts to matter</small></span></label>
+          <label><input type="radio" name="prediction_repetition" value="0"><span><b>Once</b><small>one decision</small></span></label>
+          <label><input type="radio" name="prediction_repetition" value="1"><span><b>Monthly</b><small>periodic decisions</small></span></label>
+          <label><input type="radio" name="prediction_repetition" value="2"><span><b>Daily</b><small>daily decisions</small></span></label>
           <label><input type="radio" name="prediction_repetition" value="3"><span><b>Hourly</b><small>frequent decisions</small></span></label>
           <label><input type="radio" name="prediction_repetition" value="4"><span><b>Constantly</b><small>many repeated decisions</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="target_quality">
-        <legend><span>03</span><b>Can you clearly measure the thing you want to predict?</b></legend>
+        <legend><span>03</span><b>How clearly is the prediction target defined?</b></legend>
         <div class="choices">
           <label><input type="radio" name="target_quality" value="0"><span><b>No</b><small>define an observable target first</small></span></label>
           <label><input type="radio" name="target_quality" value="1"><span><b>Not really</b><small>people define it differently</small></span></label>
@@ -247,52 +242,52 @@ dialog p { max-width: 610px; }
       <fieldset class="question" data-feature="pattern_complexity">
         <legend><span>04</span><b>How complicated is the relationship between inputs and outcome?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="pattern_complexity" value="0"><span><b>Basically one rule</b><small>if x &gt; 7, do the thing</small></span></label>
-          <label><input type="radio" name="pattern_complexity" value="1"><span><b>Mostly simple</b><small>compare a simple model or rule</small></span></label>
-          <label><input type="radio" name="pattern_complexity" value="2"><span><b>Mixed</b><small>a few things interact</small></span></label>
-          <label><input type="radio" name="pattern_complexity" value="3"><span><b>Messy</b><small>many things interact</small></span></label>
-          <label><input type="radio" name="pattern_complexity" value="4"><span><b>Very messy</b><small>check whether useful signal exists</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="0"><span><b>Basically one rule</b><small>one explicit threshold or condition</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="1"><span><b>Mostly simple</b><small>a few explicit relationships</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="2"><span><b>Mixed</b><small>several interacting factors</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="3"><span><b>Messy</b><small>many interacting factors</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="4"><span><b>Very messy</b><small>complex or unclear relationships</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="rule_solution">
         <legend><span>05</span><b>How much can simple rules already solve?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="rule_solution" value="0"><span><b>Almost none</b><small>rules are not helping much</small></span></label>
-          <label><input type="radio" name="rule_solution" value="1"><span><b>About 25%</b><small>still a lot left</small></span></label>
-          <label><input type="radio" name="rule_solution" value="2"><span><b>About 50%</b><small>worth comparing</small></span></label>
-          <label><input type="radio" name="rule_solution" value="3"><span><b>About 80%</b><small>do not ignore the boring solution</small></span></label>
+          <label><input type="radio" name="rule_solution" value="0"><span><b>Almost none</b><small>limited baseline coverage</small></span></label>
+          <label><input type="radio" name="rule_solution" value="1"><span><b>About 25%</b><small>substantial remaining gap</small></span></label>
+          <label><input type="radio" name="rule_solution" value="2"><span><b>About 50%</b><small>measure the remaining gap</small></span></label>
+          <label><input type="radio" name="rule_solution" value="3"><span><b>About 80%</b><small>measure baseline errors</small></span></label>
           <label><input type="radio" name="rule_solution" value="4"><span><b>Almost all of it</b><small>measure the baseline first</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="generalization_need">
-        <legend><span>06</span><b>Will it need to handle new cases it has never seen?</b></legend>
+        <legend><span>06</span><b>How often are new cases expected?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="generalization_need" value="0"><span><b>No</b><small>a lookup may be enough</small></span></label>
+          <label><input type="radio" name="generalization_need" value="0"><span><b>No</b><small>known cases only</small></span></label>
           <label><input type="radio" name="generalization_need" value="1"><span><b>Rarely</b><small>mostly known cases</small></span></label>
-          <label><input type="radio" name="generalization_need" value="2"><span><b>Sometimes</b><small>could go either way</small></span></label>
-          <label><input type="radio" name="generalization_need" value="3"><span><b>Usually</b><small>this starts to look like prediction</small></span></label>
-          <label><input type="radio" name="generalization_need" value="4"><span><b>Yes, constantly</b><small>new cases all day</small></span></label>
+          <label><input type="radio" name="generalization_need" value="2"><span><b>Sometimes</b><small>some new cases</small></span></label>
+          <label><input type="radio" name="generalization_need" value="3"><span><b>Usually</b><small>frequent new cases</small></span></label>
+          <label><input type="radio" name="generalization_need" value="4"><span><b>Yes, constantly</b><small>continuous new cases</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="feedback_loop">
-        <legend><span>07</span><b>Will you see what happened after the prediction?</b></legend>
+        <legend><span>07</span><b>How often will outcome feedback be available?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="feedback_loop" value="0"><span><b>Never</b><small>then you will not know when it goes bad</small></span></label>
+          <label><input type="radio" name="feedback_loop" value="0"><span><b>Never</b><small>evaluation evidence unavailable</small></span></label>
           <label><input type="radio" name="feedback_loop" value="1"><span><b>Maybe yearly</b><small>plan for delayed outcomes</small></span></label>
-          <label><input type="radio" name="feedback_loop" value="2"><span><b>Sometimes</b><small>better than nothing</small></span></label>
-          <label><input type="radio" name="feedback_loop" value="3"><span><b>Regularly</b><small>good</small></span></label>
-          <label><input type="radio" name="feedback_loop" value="4"><span><b>Continuously</b><small>very good</small></span></label>
+          <label><input type="radio" name="feedback_loop" value="2"><span><b>Sometimes</b><small>intermittent outcomes</small></span></label>
+          <label><input type="radio" name="feedback_loop" value="3"><span><b>Regularly</b><small>regular outcomes</small></span></label>
+          <label><input type="radio" name="feedback_loop" value="4"><span><b>Continuously</b><small>continuous outcomes</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="sql_sufficiency">
         <legend><span>08</span><b>Could SQL, a dashboard, or a simple calculation solve it?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="sql_sufficiency" value="0"><span><b>No</b><small>fair enough</small></span></label>
-          <label><input type="radio" name="sql_sufficiency" value="1"><span><b>Probably not</b><small>prediction may add something</small></span></label>
+          <label><input type="radio" name="sql_sufficiency" value="0"><span><b>No</b><small>baseline appears insufficient</small></span></label>
+          <label><input type="radio" name="sql_sufficiency" value="1"><span><b>Probably not</b><small>measure the remaining gap</small></span></label>
           <label><input type="radio" name="sql_sufficiency" value="2"><span><b>Maybe</b><small>test the simplest credible solution</small></span></label>
           <label><input type="radio" name="sql_sufficiency" value="3"><span><b>Probably</b><small>verify its remaining limitations</small></span></label>
           <label><input type="radio" name="sql_sufficiency" value="4"><span><b>Yes</b><small>measure this baseline first</small></span></label>
@@ -302,34 +297,34 @@ dialog p { max-width: 610px; }
       <fieldset class="question" data-feature="ai_pressure">
         <legend><span>09</span><b>Is ML being pushed before the problem is clear?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="ai_pressure" value="0"><span><b>No</b><small>healthy</small></span></label>
-          <label><input type="radio" name="ai_pressure" value="1"><span><b>A little</b><small>someone mentioned it once</small></span></label>
-          <label><input type="radio" name="ai_pressure" value="2"><span><b>Somewhat</b><small>it has appeared in slides</small></span></label>
+          <label><input type="radio" name="ai_pressure" value="0"><span><b>No</b><small>problem defined first</small></span></label>
+          <label><input type="radio" name="ai_pressure" value="1"><span><b>A little</b><small>limited method preference</small></span></label>
+          <label><input type="radio" name="ai_pressure" value="2"><span><b>Somewhat</b><small>method preference present</small></span></label>
           <label><input type="radio" name="ai_pressure" value="3"><span><b>Yes</b><small>the solution arrived first</small></span></label>
-          <label><input type="radio" name="ai_pressure" value="4"><span><b>Very much</b><small>it is already in the OKRs</small></span></label>
+          <label><input type="radio" name="ai_pressure" value="4"><span><b>Very much</b><small>method selected in advance</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="distribution_stability">
         <legend><span>10</span><b>Will future data look reasonably similar to past data?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="distribution_stability" value="0"><span><b>No</b><small>everything changes all the time</small></span></label>
-          <label><input type="radio" name="distribution_stability" value="1"><span><b>Not much</b><small>expect trouble</small></span></label>
-          <label><input type="radio" name="distribution_stability" value="2"><span><b>Somewhat</b><small>monitor it</small></span></label>
-          <label><input type="radio" name="distribution_stability" value="3"><span><b>Mostly</b><small>good enough to test</small></span></label>
-          <label><input type="radio" name="distribution_stability" value="4"><span><b>Very stable</b><small>nice problem to have</small></span></label>
+          <label><input type="radio" name="distribution_stability" value="0"><span><b>No</b><small>large expected shifts</small></span></label>
+          <label><input type="radio" name="distribution_stability" value="1"><span><b>Not much</b><small>substantial expected shifts</small></span></label>
+          <label><input type="radio" name="distribution_stability" value="2"><span><b>Somewhat</b><small>some expected shifts</small></span></label>
+          <label><input type="radio" name="distribution_stability" value="3"><span><b>Mostly</b><small>limited expected shifts</small></span></label>
+          <label><input type="radio" name="distribution_stability" value="4"><span><b>Very stable</b><small>minimal expected shifts</small></span></label>
         </div>
       </fieldset>
 
       <div class="submit-row">
-        <div><div class="submit-label">DONE?</div><p>All ten answers are required. Shared result links include your answers.</p></div>
+        <div><div class="submit-label">DONE?</div><p>Complete every answer. Shared links include the selected answers.</p></div>
         <button id="submitBtn" class="primary" type="submit">Check</button>
       </div>
     </form>
 
     <section class="result hidden" id="resultSection" aria-live="polite">
       <div class="result-head">
-        <div><div class="section-code">RESULT</div><div class="status" id="stamp">MAYBE</div></div>
+        <div><div class="section-code">RESULT</div><div class="status" id="stamp"></div></div>
         <button class="plain-button" id="editBtn" type="button">change answers</button>
       </div>
 
@@ -345,35 +340,93 @@ dialog p { max-width: 610px; }
       </div>
 
       <details class="diagnostic">
-        <summary id="diagnosticSummary">Inspect the synthetic model score and its contributions</summary>
-        <p>The original logistic regression remains available for inspection. It learned labels created by a hand-written synthetic rubric. Its score is not a calibrated probability that a real project will benefit from ML.</p>
+        <summary id="diagnosticSummary">Synthetic diagnostic and contributions</summary>
+        <p>The logistic regression was fitted to labels generated by a synthetic rubric. External project validity remains unmeasured.</p>
         <div class="score-block">
           <div class="probability" id="probability">-</div>
           <div class="prob-copy"><div class="prob-label">Synthetic diagnostic score on a 0 to 1 scale</div><div class="meter" aria-hidden="true"><div class="meter-fill" id="meterFill"></div></div></div>
         </div>
-        <p class="tiny">The policy decision above takes precedence over this score. The score is never a deployment recommendation.</p>
+        <p class="tiny">The policy prerequisites determine the action above. The diagnostic describes the fitted synthetic model.</p>
         <div class="evidence-grid">
           <section><h3>Raised synthetic score</h3><div id="forEvidence" class="evidence-list"></div></section>
           <section><h3>Lowered synthetic score</h3><div id="againstEvidence" class="evidence-list"></div></section>
         </div>
-        <details class="math"><summary>Inspect the equation</summary><p>Contributions are changes in model log-odds relative to all answers being 2. They explain the fitted score, not causal effects and not the policy decision.</p><pre id="equation"></pre></details>
+        <details class="math"><summary>Inspect the equation</summary><p id="referenceSummary"></p><pre id="equation"></pre></details>
       </details>
     </section>
   </main>
 
-  <footer><p><strong>Should I use ML?</strong></p><p>Sometimes the answer is SQL.</p></footer>
+  <footer><p><strong>ML experiment readiness</strong></p><p>Targets. Baselines. Evaluation.</p></footer>
 
   <dialog id="aboutDialog">
     <div class="dialog-head"><div class="section-code">HOW IT WORKS</div><button class="dialog-close" id="closeDialog" aria-label="Close">close</button></div>
-    <h2>Prerequisites before a score.</h2>
-    <p>This tool supports supervised prediction planning. Clustering, exploration and other unsupervised tasks need a different assessment of objectives and evaluation.</p>
-    <p>Policy 0.1.0 first asks for a shared target, an evaluation plan, and a response to changing data with sparse feedback. It then checks simpler solutions. Passing these checks may support a controlled offline experiment; it never approves deployment.</p>
-    <p>The original logistic regression was trained on 9,000 synthetic scenarios and tested on 3,000 more from the same generator. The published metrics below measure agreement with those synthetic labels. They provide no direct evidence of real-project benefit, calibration or business value.</p>
-    <p>The policy thresholds are explicit design assumptions: target quality at least 2; feedback required; review low stability with sparse feedback; baseline first when rules or SQL reach 3; otherwise consider an experiment when the synthetic score reaches 0.55. These choices need stakeholder review and external evaluation.</p>
+    <h2>Decision policy</h2>
+    <p>This questionnaire covers supervised prediction planning. Clustering and exploratory tasks require a separate assessment.</p>
+    <p>The decision checks target clarity, evaluation evidence, changing data and simpler baselines before suggesting an offline experiment.</p>
+    <p id="trainingSummary"></p>
+    <p id="policySummary"></p>
     <div class="metrics" id="metrics"></div>
   </dialog>
 
-  <canvas id="shareCanvas" width="1200" height="630" hidden></canvas>
+  <canvas id="shareCanvas" hidden></canvas>
+  <script>
+// @ts-check
+// Generated from config/domain.json.
+(function () {
+  'use strict';
+  /** @type {import('./contracts').FeatureName[]} */
+  const features = [
+  "data_scale",
+  "prediction_repetition",
+  "target_quality",
+  "pattern_complexity",
+  "rule_solution",
+  "generalization_need",
+  "feedback_loop",
+  "sql_sufficiency",
+  "ai_pressure",
+  "distribution_stability"
+];
+  /** @type {import('./contracts').Config} */
+  const config = Object.freeze({
+    FEATURES: Object.freeze(features),
+    LABELS: Object.freeze({
+  "data_scale": "Amount of data",
+  "prediction_repetition": "Decision frequency",
+  "target_quality": "Target clarity",
+  "pattern_complexity": "Pattern complexity",
+  "rule_solution": "Simple rules",
+  "generalization_need": "New cases",
+  "feedback_loop": "Outcome feedback",
+  "sql_sufficiency": "Simple analysis",
+  "ai_pressure": "Pressure to use ML",
+  "distribution_stability": "Future data"
+}),
+    ANSWER_SCALE: Object.freeze({
+  "min": 0,
+  "max": 4,
+  "reference": 2
+}),
+    DEFAULT_POLICY: Object.freeze({
+  "min_target_quality": 2,
+  "min_score": 0.55,
+  "baseline_cutoff": 3,
+  "require_feedback": true,
+  "review_shift": true,
+  "no_feedback_value": 0,
+  "low_stability_max": 1,
+  "sparse_feedback_max": 1,
+  "small_dataset_max": 1,
+  "method_pressure_min": 3,
+  "delayed_feedback_value": 1
+}),
+    POLICY_VERSION: "0.1.0"
+  });
+  if (typeof module === 'object' && module) module.exports = config;
+  globalThis.ML_CONFIG = config;
+})();
+
+</script>
   <script>
 // Model used by the site. See train_model.py for the fitting code.
 window.SHOULD_I_USE_ML_MODEL = {
@@ -419,433 +472,747 @@ window.SHOULD_I_USE_ML_MODEL = {
 };
 </script>
   <script>
-/* Auditable policy for supervised-prediction experiment triage.
- * The original model is a synthetic diagnostic, not a probability of project success.
- * Policy thresholds are design assumptions, not empirically validated cutoffs.
- */
+// @ts-check
+(function (root) {
+  'use strict';
+
+  /** @typedef {import('./contracts').Answers} Answers */
+  /** @typedef {import('./contracts').PolicyConfig} PolicyConfig */
+  /** @typedef {import('./contracts').ModelArtifact} ModelArtifact */
+  /** @typedef {import('./contracts').DecisionState} DecisionState */
+  /** @typedef {import('./contracts').ReasonCode} ReasonCode */
+  /** @typedef {import('./contracts').WarningCode} WarningCode */
+
+  /** @type {import('./contracts').Config} */
+  const config = typeof module === 'object' && module
+    ? /** @type {import('./contracts').Config} */ (require('./config.js'))
+    : root.ML_CONFIG;
+  const {FEATURES, ANSWER_SCALE, DEFAULT_POLICY, POLICY_VERSION} = config;
+
+  class InputValidationError extends TypeError {}
+  class ModelValidationError extends TypeError {}
+  class PolicyValidationError extends TypeError {}
+
+  /** @param {unknown} value @returns {value is Record<string, unknown>} */
+  function isRecord(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  /** @param {unknown} value @returns {value is import('./contracts').AnswerValue} */
+  function isAnswer(value) {
+    return typeof value === 'number' && Number.isInteger(value)
+      && value >= ANSWER_SCALE.min && value <= ANSWER_SCALE.max;
+  }
+
+  /** @param {unknown} values @returns {Answers} */
+  function validateValues(values) {
+    if (!isRecord(values)) throw new InputValidationError('Answers must be a complete object.');
+    const missing = FEATURES.filter(name => !Object.prototype.hasOwnProperty.call(values, name));
+    const extra = Object.keys(values).filter(name => !FEATURES.some(feature => feature === name));
+    if (missing.length || extra.length) {
+      throw new InputValidationError('Answer keys must match the questionnaire.');
+    }
+    for (const name of FEATURES) {
+      if (!isAnswer(values[name])) {
+        throw new InputValidationError(name + ' must be an integer from ' + ANSWER_SCALE.min + ' to ' + ANSWER_SCALE.max + '.');
+      }
+    }
+    return /** @type {Answers} */ (values);
+  }
+
+  /** @param {unknown} overrides @returns {PolicyConfig} */
+  function validatePolicy(overrides) {
+    if (!isRecord(overrides)) throw new PolicyValidationError('Policy settings must be an object.');
+    for (const key of Object.keys(overrides)) {
+      if (!Object.prototype.hasOwnProperty.call(DEFAULT_POLICY, key)) {
+        throw new PolicyValidationError('Unknown policy setting: ' + key);
+      }
+    }
+    const policy = {...DEFAULT_POLICY, ...overrides};
+    for (const key of Object.keys(DEFAULT_POLICY)) {
+      const setting = /** @type {keyof PolicyConfig} */ (key);
+      const value = policy[setting];
+      if (setting === 'min_score') {
+        if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value >= 1) {
+          throw new PolicyValidationError('min_score must be between zero and one.');
+        }
+      } else if (typeof DEFAULT_POLICY[setting] === 'boolean') {
+        if (typeof value !== 'boolean') throw new PolicyValidationError('Invalid policy setting: ' + setting);
+      } else if (!isAnswer(value)) {
+        throw new PolicyValidationError('Invalid policy setting: ' + setting);
+      }
+    }
+    return Object.freeze(policy);
+  }
+
+  /** @param {unknown} candidate @returns {ModelArtifact} */
+  function validateModel(candidate) {
+    if (!isRecord(candidate) || !Array.isArray(candidate.features)
+        || candidate.features.length !== FEATURES.length
+        || candidate.features.some((name, index) => name !== FEATURES[index])
+        || typeof candidate.intercept !== 'number' || !Number.isFinite(candidate.intercept)
+        || typeof candidate.version !== 'string' || !candidate.version) {
+      throw new ModelValidationError('Model schema is invalid.');
+    }
+    const coefficients = candidate.coefficients;
+    if (!isRecord(coefficients)) throw new ModelValidationError('Model coefficients are missing.');
+    for (const name of FEATURES) {
+      if (typeof coefficients[name] !== 'number' || !Number.isFinite(coefficients[name])) {
+        throw new ModelValidationError('Invalid model coefficient: ' + name);
+      }
+    }
+    const metrics = candidate.metrics;
+    if (!isRecord(metrics) || !['holdout_rows', 'accuracy_0_5', 'roc_auc', 'brier', 'positive_rate']
+      .every(key => typeof metrics[key] === 'number' && Number.isFinite(metrics[key]))) {
+      throw new ModelValidationError('Model metrics are invalid.');
+    }
+    if (typeof candidate.training_rows !== 'number' || !Number.isInteger(candidate.training_rows)
+        || candidate.training_rows < 0 || !Number.isInteger(metrics.holdout_rows)
+        || Number(metrics.holdout_rows) < 0) {
+      throw new ModelValidationError('Model row counts are invalid.');
+    }
+    if (typeof candidate.seed !== 'number' || !Number.isInteger(candidate.seed)
+        || !['name', 'model_type', 'training_data', 'disclosure'].every(key => typeof candidate[key] === 'string')) {
+      throw new ModelValidationError('Model metadata is invalid.');
+    }
+    return /** @type {ModelArtifact} */ (/** @type {unknown} */ (candidate));
+  }
+
+  /** @param {Answers} values @param {ModelArtifact} model @returns {number} */
+  function scoreLogit(values, model) {
+    return FEATURES.reduce((score, name) => score + model.coefficients[name] * values[name], model.intercept);
+  }
+
+  /** @param {number} value @returns {number} */
+  function sigmoid(value) {
+    return value >= 0 ? 1 / (1 + Math.exp(-value)) : Math.exp(value) / (1 + Math.exp(value));
+  }
+
+  /** @param {unknown} values @param {unknown} model @returns {number} */
+  function rawScore(values, model) {
+    return scoreLogit(validateValues(values), validateModel(model));
+  }
+
+  /** @param {unknown} values @param {unknown} model @returns {number} */
+  function syntheticScore(values, model) {
+    return sigmoid(rawScore(values, model));
+  }
+
+  /** @type {readonly {reason: ReasonCode, state: DecisionState, applies: (values: Answers, policy: PolicyConfig, score: number) => boolean}[]} */
+  const RULES = Object.freeze([
+    {reason: 'target_below_minimum', state: 'clarify_target', applies: (v, p) => v.target_quality < p.min_target_quality},
+    {reason: 'no_feedback', state: 'design_evaluation', applies: (v, p) => p.require_feedback && v.feedback_loop === p.no_feedback_value},
+    {reason: 'shift_with_sparse_feedback', state: 'review_shift', applies: (v, p) => p.review_shift && v.distribution_stability <= p.low_stability_max && v.feedback_loop <= p.sparse_feedback_max},
+    {reason: 'rules_sufficient', state: 'baseline_first', applies: (v, p) => v.rule_solution >= p.baseline_cutoff},
+    {reason: 'sql_sufficient', state: 'baseline_first', applies: (v, p) => v.sql_sufficiency >= p.baseline_cutoff},
+    {reason: 'synthetic_score_below_threshold', state: 'baseline_first', applies: (_v, p, score) => score < p.min_score}
+  ]);
+
+  /** @type {readonly {code: WarningCode, applies: (values: Answers, policy: PolicyConfig) => boolean}[]} */
+  const WARNINGS = Object.freeze([
+    {code: 'small_dataset', applies: (v, p) => v.data_scale <= p.small_dataset_max},
+    {code: 'unstable_distribution', applies: (v, p) => v.distribution_stability <= p.low_stability_max},
+    {code: 'method_pressure', applies: (v, p) => v.ai_pressure >= p.method_pressure_min},
+    {code: 'delayed_feedback', applies: (v, p) => v.feedback_loop === p.delayed_feedback_value}
+  ]);
+
+  /**
+   * @param {unknown} input
+   * @param {unknown} artifact
+   * @param {Partial<PolicyConfig>} [overrides]
+   * @returns {import('./contracts').DecisionResult}
+   */
+  function evaluate(input, artifact, overrides = {}) {
+    const values = validateValues(input);
+    const model = validateModel(artifact);
+    const policy = validatePolicy(overrides);
+    const score = sigmoid(scoreLogit(values, model));
+    const matches = RULES.filter(rule => rule.applies(values, policy, score));
+    const state = matches[0]?.state || 'experiment_candidate';
+    /** @type {ReasonCode[]} */
+    const reasons = matches.length ? matches.map(rule => rule.reason) : ['synthetic_score_supports_experiment'];
+    const warnings = WARNINGS.filter(rule => rule.applies(values, policy)).map(rule => rule.code);
+    return Object.freeze({
+      policy_version: POLICY_VERSION,
+      model_version: model.version,
+      effective_policy: policy,
+      state,
+      eligible_for_experiment: state === 'experiment_candidate',
+      synthetic_score: score,
+      reasons: Object.freeze(reasons),
+      warnings: Object.freeze(warnings)
+    });
+  }
+
+  /** @type {import('./contracts').DecisionEngine} */
+  const api = Object.freeze({
+    FEATURES, POLICY_VERSION, DEFAULT_POLICY,
+    InputValidationError, ModelValidationError, PolicyValidationError,
+    validateValues, validateModel, validatePolicy, rawScore, syntheticScore, evaluate
+  });
+  if (typeof module === 'object' && module) module.exports = api;
+  root.ML_DECISION = api;
+})(globalThis);
+
+</script>
+  <script>
+// @ts-check
 (function (root, factory) {
   'use strict';
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  if (root) root.ML_DECISION = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  root.ML_CONTENT = api;
+})(globalThis, function () {
   'use strict';
 
-  const FEATURES = Object.freeze([
-    'data_scale', 'prediction_repetition', 'target_quality', 'pattern_complexity',
-    'rule_solution', 'generalization_need', 'feedback_loop', 'sql_sufficiency',
-    'ai_pressure', 'distribution_stability'
-  ]);
-  const POLICY_VERSION = '0.1.0';
-  const DEFAULT_POLICY = Object.freeze({
-    min_target_quality: 2,
-    min_score: 0.55,
-    baseline_cutoff: 3,
-    require_feedback: true,
-    review_shift: true
+  /** @type {Record<import('./contracts').ReasonCode, string>} */
+  const reasons = {
+    target_below_minimum: 'The target needs a shared, observable definition and an evaluation objective.',
+    no_feedback: 'Define how outcomes or independently reviewed labels will be collected for evaluation.',
+    shift_with_sparse_feedback: 'Changing data and delayed feedback require a time-based evaluation and review plan.',
+    rules_sufficient: 'Measure the remaining errors and costs of the available rule-based solution.',
+    sql_sufficient: 'Establish the performance of the available query, dashboard or calculation.',
+    synthetic_score_below_threshold: 'The synthetic diagnostic falls below the configured experiment threshold. Measure a baseline and review the remaining gap.',
+    synthetic_score_supports_experiment: 'The prerequisites pass and the synthetic diagnostic reaches the configured threshold. Compare an offline model with a baseline.'
+  };
+
+  /** @type {Record<import('./contracts').WarningCode, string>} */
+  const warnings = {
+    small_dataset: 'Review effective sample size, label quality, class balance and uncertainty.',
+    unstable_distribution: 'Evaluate later periods and realistic distribution shifts. Define review triggers.',
+    method_pressure: 'Agree on the decision, baseline and acceptance criteria before choosing a method.',
+    delayed_feedback: 'Specify the outcome horizon and track unresolved outcomes separately.'
+  };
+
+  /** @type {Record<import('./contracts').DecisionState, {status: string, title: string, description: string, next: string}>} */
+  const states = {
+    clarify_target: {
+      status: 'DEFINE THE TARGET', title: 'Define a measurable prediction target.',
+      description: 'The target needs a shared definition before an offline experiment can be assessed.',
+      next: 'Specify the prediction unit, observable outcome, time horizon and success metric. Resolve label disagreements, then reassess.'
+    },
+    design_evaluation: {
+      status: 'PLAN EVALUATION', title: 'Define how outcomes will be measured.',
+      description: 'An experiment needs evidence for evaluating predictions and later model behavior.',
+      next: 'Identify outcome data or independently reviewed labels. Specify the evaluation, monitoring and review process.'
+    },
+    review_shift: {
+      status: 'REVIEW CHANGING DATA', title: 'Plan for change and delayed outcomes.',
+      description: 'Changing data and sparse feedback require an explicit validation plan.',
+      next: 'Use time-based validation. Specify the outcome delay, stress tests, review triggers and fallback behavior.'
+    },
+    baseline_first: {
+      status: 'MEASURE A BASELINE', title: 'Measure the simplest credible solution.',
+      description: 'Measure the available rule, query or calculation and identify the remaining performance gap.',
+      next: 'Measure baseline errors, workload and decision costs. Define an improvement threshold for an ML comparison.'
+    },
+    experiment_candidate: {
+      status: 'OFFLINE EXPERIMENT', title: 'Plan a controlled comparison.',
+      description: 'The policy prerequisites pass. An offline comparison can assess incremental value against a baseline.',
+      next: 'Define the split, baseline, metric, error costs and acceptance criteria. Compare a simple model with the baseline and report uncertainty.'
+    }
+  };
+
+  for (const copy of Object.values(states)) Object.freeze(copy);
+
+  return Object.freeze({
+    reasons: Object.freeze(reasons), warnings: Object.freeze(warnings), states: Object.freeze(states),
+    noWarnings: 'No additional warnings under this policy. External project validity remains unmeasured.',
+    diagnosticScope: 'Synthetic diagnostic only. External project validity remains unmeasured.',
+    experimentScope: 'Supervised prediction triage. Offline evaluation planning.',
+    examples: Object.freeze({
+      undefinedTarget: 'Example: undefined target with the remaining answers maximizing the synthetic score.',
+      candidate: 'Example: clear target, available feedback and a gap beyond simple baselines.'
+    })
   });
-
-  function validateValues(values) {
-    if (!values || typeof values !== 'object' || Array.isArray(values)) {
-      throw new TypeError('Answers must be an object containing all ten fields.');
-    }
-    const keys = Object.keys(values);
-    const missing = FEATURES.filter(name => !Object.prototype.hasOwnProperty.call(values, name));
-    const extra = keys.filter(name => !FEATURES.includes(name));
-    if (missing.length || extra.length) {
-      throw new TypeError('Answer all ten questions; unexpected fields are not accepted.' +
-        (missing.length ? ' Missing: ' + missing.join(', ') + '.' : '') +
-        (extra.length ? ' Unexpected: ' + extra.join(', ') + '.' : ''));
-    }
-    for (const name of FEATURES) {
-      const value = values[name];
-      if (typeof value !== 'number' || !Number.isFinite(value) || !Number.isInteger(value) || value < 0 || value > 4) {
-        throw new TypeError(name + ' must be an integer answer from 0 to 4.');
-      }
-    }
-    return values;
-  }
-
-  function validatePolicy(overrides) {
-    if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) {
-      throw new TypeError('Policy configuration must be an object.');
-    }
-    for (const key of Object.keys(overrides)) {
-      if (!Object.prototype.hasOwnProperty.call(DEFAULT_POLICY, key)) throw new TypeError('Unknown policy setting: ' + key);
-    }
-    const policy = Object.assign({}, DEFAULT_POLICY, overrides);
-    for (const key of ['min_target_quality', 'baseline_cutoff']) {
-      if (!Number.isInteger(policy[key]) || policy[key] < 0 || policy[key] > 4) throw new TypeError('Invalid policy setting: ' + key);
-    }
-    if (typeof policy.min_score !== 'number' || !Number.isFinite(policy.min_score) || policy.min_score <= 0 || policy.min_score >= 1) {
-      throw new TypeError('min_score must be finite and strictly between 0 and 1.');
-    }
-    for (const key of ['require_feedback', 'review_shift']) {
-      if (typeof policy[key] !== 'boolean') throw new TypeError('Invalid policy setting: ' + key);
-    }
-    return policy;
-  }
-
-  function validateModel(model) {
-    if (!model || !Array.isArray(model.features) || model.features.length !== FEATURES.length ||
-        model.features.some((name, i) => name !== FEATURES[i]) || !Number.isFinite(model.intercept)) {
-      throw new TypeError('Model does not match the ten-question schema.');
-    }
-    for (const name of FEATURES) {
-      if (!model.coefficients || !Number.isFinite(model.coefficients[name])) throw new TypeError('Missing or invalid model coefficient: ' + name);
-    }
-  }
-
-  function rawScore(values, model) {
-    validateValues(values);
-    validateModel(model);
-    return FEATURES.reduce((z, name) => z + model.coefficients[name] * values[name], model.intercept);
-  }
-
-  function syntheticScore(values, model) {
-    const z = rawScore(values, model);
-    return z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z));
-  }
-
-  function evaluate(values, model, overrides = {}) {
-    validateValues(values);
-    const policy = validatePolicy(overrides);
-    const score = syntheticScore(values, model);
-    const reasons = [];
-    const warnings = [];
-    if (values.target_quality < policy.min_target_quality) reasons.push('target_below_minimum');
-    if (policy.require_feedback && values.feedback_loop === 0) reasons.push('no_feedback');
-    if (policy.review_shift && values.distribution_stability <= 1 && values.feedback_loop <= 1) reasons.push('shift_with_sparse_feedback');
-    if (values.rule_solution >= policy.baseline_cutoff) reasons.push('rules_sufficient');
-    if (values.sql_sufficiency >= policy.baseline_cutoff) reasons.push('sql_sufficient');
-    if (score < policy.min_score) reasons.push('synthetic_score_below_threshold');
-
-    let state;
-    if (reasons.includes('target_below_minimum')) state = 'clarify_target';
-    else if (reasons.includes('no_feedback')) state = 'design_evaluation';
-    else if (reasons.includes('shift_with_sparse_feedback')) state = 'review_shift';
-    else if (reasons.includes('rules_sufficient') || reasons.includes('sql_sufficient') || reasons.includes('synthetic_score_below_threshold')) state = 'baseline_first';
-    else state = 'experiment_candidate';
-
-    if (!reasons.length) reasons.push('synthetic_score_supports_experiment');
-    if (values.data_scale <= 1) warnings.push('small_dataset');
-    if (values.distribution_stability <= 1) warnings.push('unstable_distribution');
-    if (values.ai_pressure >= 3) warnings.push('method_pressure');
-    if (values.feedback_loop === 1) warnings.push('delayed_feedback');
-    return {
-      policy_version: POLICY_VERSION,
-      state,
-      eligible_for_experiment: state === 'experiment_candidate',
-      synthetic_score: score,
-      reasons,
-      warnings
-    };
-  }
-
-  return Object.freeze({FEATURES, POLICY_VERSION, DEFAULT_POLICY, validateValues, rawScore, syntheticScore, evaluate});
 });
 
 </script>
   <script>
-(() => {
+// @ts-check
+(function (root, factory) {
   'use strict';
-  const MODEL = window.SHOULD_I_USE_ML_MODEL;
-  const ENGINE = window.ML_DECISION;
-  if (!MODEL || !ENGINE) throw new Error('The model or decision policy is missing.');
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.ML_DIAGNOSTICS = api;
+})(globalThis, function () {
+  'use strict';
 
-  const LABELS = {
-    data_scale: 'Amount of data', prediction_repetition: 'Decision frequency',
-    target_quality: 'Target clarity', pattern_complexity: 'Pattern complexity',
-    rule_solution: 'Simple rules', generalization_need: 'New cases',
-    feedback_loop: 'Outcome feedback', sql_sufficiency: 'Simple analysis',
-    ai_pressure: 'Pressure to use ML', distribution_stability: 'Future data'
-  };
-  const REASON_COPY = {
-    target_below_minimum: 'The target is undefined or people define it differently. Agree on an observable outcome and an evaluation objective.',
-    no_feedback: 'No future outcomes are expected. Design a way to evaluate the model or an alternative source of evidence before recommending an experiment.',
-    shift_with_sparse_feedback: 'Future data may change while feedback arrives slowly. Define a time-based evaluation and a plan for delayed outcomes.',
-    rules_sufficient: 'Simple rules reportedly solve most of the task. Measure their remaining errors and costs first.',
-    sql_sufficient: 'SQL, a dashboard, or a calculation may already solve the task. Establish that baseline before adding a model.',
-    synthetic_score_below_threshold: 'The synthetic model score is below this policy’s experiment threshold. Start with a baseline; this is a policy choice, not evidence that ML cannot help.',
-    synthetic_score_supports_experiment: 'The prerequisite checks pass and the synthetic score reaches this policy’s experiment threshold. Test incremental value against a baseline.'
-  };
-  const WARNING_COPY = {
-    small_dataset: 'Small dataset: useful signal may still exist. Check effective sample size, label quality and uncertainty; row count alone does not decide suitability.',
-    unstable_distribution: 'Changing data: evaluate on later periods or realistic shifts, and define how you will detect degradation.',
-    method_pressure: 'Method pressure: agree on the decision, baseline and acceptance criteria before choosing an algorithm.',
-    delayed_feedback: 'Delayed outcomes: use an appropriate outcome horizon and avoid treating unresolved cases as negative labels.'
-  };
-  const STATE_COPY = {
-    clarify_target: {
-      status: 'DEFINE THE TARGET', title: 'Clarify what you want to predict.',
-      copy: 'The target needs a shared definition before this questionnaire can recommend a supervised ML experiment.',
-      next: 'Write the prediction unit, observable outcome, time horizon and success metric. Resolve disagreements about the label, then reassess.'
-    },
-    design_evaluation: {
-      status: 'PLAN EVALUATION', title: 'Make the outcome measurable.',
-      copy: 'This policy pauses an experiment recommendation until there is a credible way to assess the model and its later behavior.',
-      next: 'Identify how you will obtain outcomes, independently reviewed labels or other evaluation evidence. Decide what monitoring and review will be possible.'
-    },
-    review_shift: {
-      status: 'REVIEW CHANGING DATA', title: 'Plan for change and delayed evidence.',
-      copy: 'Changing data and sparse feedback need an explicit validation plan. A high synthetic score cannot supply that plan.',
-      next: 'Use time-based validation, specify the outcome delay, and define stress tests, review triggers and fallback behavior.'
-    },
-    baseline_first: {
-      status: 'MEASURE A BASELINE', title: 'Start with the simplest credible solution.',
-      copy: 'Measure the rule, query, calculation or other baseline first. A model is worth comparing when a meaningful gap remains.',
-      next: 'Measure baseline errors, workload and decision costs. Set a useful improvement threshold before testing ML.'
-    },
-    experiment_candidate: {
-      status: 'OFFLINE EXPERIMENT', title: 'A controlled comparison is reasonable.',
-      copy: 'The policy checks pass. Run an offline experiment against a clear baseline and measure its incremental value before making any deployment decision.',
-      next: 'Predefine the split, baseline, metric, error costs and acceptance criteria. Compare a simple model with the baseline and report uncertainty.'
-    }
-  };
-
-  const $ = selector => document.querySelector(selector);
-  const form = $('#mlForm');
-  const resultSection = $('#resultSection');
-  const quizSection = $('#quizSection');
-  const formError = $('#formError');
-
-  function valuesFromForm() {
-    const values = {};
-    for (const name of ENGINE.FEATURES) {
-      const input = form.querySelector('input[name="' + name + '"]:checked');
-      if (input) values[name] = Number(input.value);
-    }
-    return values;
-  }
-
-  function setValues(values) {
-    for (const name of ENGINE.FEATURES) {
-      const input = form.querySelector('input[name="' + name + '"][value="' + values[name] + '"]');
-      if (input) input.checked = true;
-    }
-  }
-
-  function clearResult(message) {
-    window.__lastDecision = null;
-    resultSection.classList.add('hidden');
-    formError.textContent = message;
-    formError.classList.toggle('hidden', !message);
-  }
-
-  function appendList(selector, items, fallback) {
-    const list = $(selector);
-    list.replaceChildren();
-    if (!items.length) {
-      const item = document.createElement('li');
-      item.textContent = fallback;
-      list.appendChild(item);
-      return;
-    }
-    for (const text of items) {
-      const item = document.createElement('li');
-      item.textContent = text;
-      list.appendChild(item);
-    }
-  }
-
-  function centeredContributions(values) {
-    return ENGINE.FEATURES.map(name => ({
-      name, value: values[name], contribution: MODEL.coefficients[name] * (values[name] - 2)
+  /**
+   * @param {import('./contracts').Answers} values
+   * @param {import('./contracts').ModelArtifact} model
+   * @param {import('./contracts').DecisionEngine} engine
+   * @param {import('./contracts').Config} config
+   */
+  function describe(values, model, engine, config) {
+    const reference = config.ANSWER_SCALE.reference;
+    const baselineAnswers = /** @type {import('./contracts').Answers} */ (
+      Object.fromEntries(config.FEATURES.map(name => [name, reference])));
+    const referenceLogit = engine.rawScore(baselineAnswers, model);
+    const rawLogit = engine.rawScore(values, model);
+    const score = engine.syntheticScore(values, model);
+    const entries = config.FEATURES.map(name => ({
+      name, label: config.LABELS[name], value: values[name],
+      contribution: model.coefficients[name] * (values[name] - reference)
     })).sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
+    const parts = config.FEATURES.map(name =>
+      `${model.coefficients[name].toFixed(6)} * (${values[name]} - ${reference})  // ${config.LABELS[name]}`);
+    const equation = `Reference logit (all answers = ${reference}): ${referenceLogit.toFixed(6)}` +
+      `\n\nz = reference logit + centered contributions\n  = ${referenceLogit.toFixed(6)}` +
+      '\n  + ' + parts.join('\n  + ') + `\n  = ${rawLogit.toFixed(6)}` +
+      `\n\nSynthetic diagnostic = sigmoid(z)\n  = ${score.toFixed(9)}` +
+      '\n\nContributions describe changes in the fitted log-odds. External project validity remains unmeasured.';
+    return {reference, referenceLogit, rawLogit, score, entries, equation};
   }
 
-  function renderContributions(values) {
-    const entries = centeredContributions(values);
-    const maxAbs = Math.max(...entries.map(x => Math.abs(x.contribution)), 0.01);
-    const make = entry => {
-      const negative = entry.contribution < 0;
-      const width = Math.max(2, Math.abs(entry.contribution) / maxAbs * 100);
-      return '<div class="evidence-item' + (negative ? ' negative' : '') + '">' +
-        '<div class="evidence-head"><b>' + LABELS[entry.name] + '</b><span>' +
-        (negative ? '' : '+') + entry.contribution.toFixed(3) + '</span></div>' +
-        '<div class="evidence-bar"><i style="width:' + width + '%"></i></div>' +
-        '<div class="evidence-note">Answer ' + entry.value + ' compared with the reference answer 2; change in model log-odds.</div></div>';
-    };
-    const positive = entries.filter(x => x.contribution > 0);
-    const negative = entries.filter(x => x.contribution < 0);
-    $('#forEvidence').innerHTML = positive.length ? positive.map(make).join('') : '<p class="tiny">No positive contribution relative to the reference answers.</p>';
-    $('#againstEvidence').innerHTML = negative.length ? negative.map(make).join('') : '<p class="tiny">No negative contribution relative to the reference answers.</p>';
-  }
+  return Object.freeze({describe});
+});
 
-  function equation(values) {
-    const reference = Object.fromEntries(ENGINE.FEATURES.map(name => [name, 2]));
-    const baseline = ENGINE.rawScore(reference, MODEL);
-    const parts = ENGINE.FEATURES.map(name =>
-      MODEL.coefficients[name].toFixed(6) + ' * (' + values[name] + ' - 2)  // ' + LABELS[name]);
-    return 'Reference logit (all answers = 2): ' + baseline.toFixed(6) +
-      '\n\nz = reference logit + centered contributions\n  = ' + baseline.toFixed(6) +
-      '\n  + ' + parts.join('\n  + ') +
-      '\n  = ' + ENGINE.rawScore(values, MODEL).toFixed(6) +
-      '\n\nSynthetic model score = sigmoid(z)\n  = ' + ENGINE.syntheticScore(values, MODEL).toFixed(9) +
-      '\n\nThis is not a calibrated probability of project success.\nContributions explain the fitted score, not causal effects or policy gates.';
-  }
+</script>
+  <script>
+// @ts-check
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.ML_URL_STATE = api;
+})(globalThis, function () {
+  'use strict';
 
-  function updateUrl(values) {
-    const params = new URLSearchParams();
-    for (const name of ENGINE.FEATURES) params.set(name, String(values[name]));
-    try { history.replaceState(null, '', location.pathname + '?' + params.toString() + '#resultSection'); } catch (_) {}
-  }
-
-  function shareText(record) {
-    const copy = STATE_COPY[record.decision.state];
-    return 'Should I use ML?\n' + copy.status + '\n' + copy.title +
-      '\nNext step: ' + copy.next +
-      '\nSupervised prediction triage. Offline evaluation only; this does not authorize deployment.' +
-      '\nPolicy ' + record.decision.policy_version + '. Synthetic diagnostic score: ' +
-      record.decision.synthetic_score.toFixed(6) + '; not validated on real project outcomes.\n' + location.href;
-  }
-
-  function render(values, scroll = true) {
-    let decision;
-    try {
-      decision = ENGINE.evaluate(values, MODEL);
-    } catch (error) {
-      const missing = ENGINE.FEATURES.filter(name => !Object.prototype.hasOwnProperty.call(values, name));
-      clearResult(missing.length
-        ? 'Answer all ten questions. Still needed: ' + missing.map(name => LABELS[name]).join(', ') + '.'
-        : 'One or more answers is invalid. Choose one option for each question and check again.');
-      if (scroll) formError.focus();
-      return;
-    }
-    const copy = STATE_COPY[decision.state];
-    formError.classList.add('hidden');
-    formError.textContent = '';
-    $('#stamp').textContent = copy.status;
-    $('#verdictTitle').textContent = copy.title;
-    $('#verdictCopy').textContent = copy.copy;
-    $('#nextStep').textContent = copy.next;
-    $('#policyVersion').textContent = 'Policy ' + decision.policy_version;
-    $('#primaryReason').textContent = REASON_COPY[decision.reasons[0]];
-    appendList('#reasonList', decision.reasons.map(code => REASON_COPY[code]), '');
-    appendList('#warningList', decision.warnings.map(code => WARNING_COPY[code]), 'No additional warnings under this policy. This does not establish real-world suitability.');
-    $('#probability').textContent = decision.synthetic_score.toFixed(6);
-    $('#meterFill').style.width = (decision.synthetic_score * 100) + '%';
-    $('#diagnosticSummary').textContent = 'Inspect the synthetic model score and its contributions';
-    $('#equation').textContent = equation(values);
-    renderContributions(values);
-    resultSection.dataset.state = decision.state;
-    resultSection.classList.remove('hidden');
-    updateUrl(values);
-    window.__lastDecision = {values: Object.assign({}, values), decision, title: copy.title};
-    if (scroll) resultSection.scrollIntoView({behavior: 'smooth', block: 'start'});
-  }
-
-  function loadUrl() {
-    const params = new URLSearchParams(location.search);
-    if (!params.size) return;
-    const invalid = [...params.keys()].filter(name => !ENGINE.FEATURES.includes(name));
+  /**
+   * @param {string} search
+   * @param {import('./contracts').Config} config
+   * @returns {{kind: 'empty'|'invalid'|'partial'|'complete', values: import('./contracts').PartialAnswers}}
+   */
+  function decode(search, config) {
+    const params = new URLSearchParams(search);
+    /** @type {import('./contracts').PartialAnswers} */
     const values = {};
-    let invalidValue = false;
-    for (const name of ENGINE.FEATURES) {
+    if (!params.size) return {kind: 'empty', values};
+    const allowed = new Set(/** @type {readonly string[]} */ (config.FEATURES));
+    if ([...params.keys()].some(name => !allowed.has(name))) return {kind: 'invalid', values};
+    for (const name of config.FEATURES) {
       const options = params.getAll(name);
-      if (options.length > 1) invalidValue = true;
-      if (options.length === 1 && /^[0-4]$/.test(options[0])) values[name] = Number(options[0]);
-      else if (options.length) invalidValue = true;
+      if (options.length > 1) return {kind: 'invalid', values: {}};
+      if (!options.length) continue;
+      const text = options[0];
+      const value = Number(text);
+      if (!/^\d+$/.test(text) || String(value) !== text || !Number.isInteger(value) ||
+          value < config.ANSWER_SCALE.min || value > config.ANSWER_SCALE.max) {
+        return {kind: 'invalid', values: {}};
+      }
+      values[name] = /** @type {import('./contracts').AnswerValue} */ (value);
     }
-    if (invalid.length || invalidValue) {
-      clearResult('This link contains invalid or duplicate answers. Choose all ten answers to continue.');
-      return;
-    }
-    setValues(values);
-    if (Object.keys(values).length !== ENGINE.FEATURES.length) {
-      clearResult('This link is incomplete. Complete all ten answers before requesting a result.');
-      return;
-    }
-    render(values, false);
+    return {kind: Object.keys(values).length === config.FEATURES.length ? 'complete' : 'partial', values};
   }
 
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    $('#exampleLabel').textContent = '';
-    render(valuesFromForm());
-  });
-  form.addEventListener('change', () => {
-    $('#exampleLabel').textContent = '';
-    if (window.__lastDecision) clearResult('Answers changed. Select Check to refresh the decision.');
-  });
-  $('#editBtn').addEventListener('click', () => quizSection.scrollIntoView({behavior: 'smooth'}));
+  /** @param {import('./contracts').Answers} values @param {import('./contracts').Config} config */
+  function encode(values, config) {
+    const params = new URLSearchParams();
+    for (const name of config.FEATURES) params.set(name, String(values[name]));
+    return params.toString();
+  }
 
-  $('#counterexampleBtn').addEventListener('click', () => {
-    const values = Object.fromEntries(ENGINE.FEATURES.map(name => [name, MODEL.coefficients[name] > 0 ? 4 : 0]));
-    values.target_quality = 0;
-    setValues(values);
-    render(values);
-    $('#exampleLabel').textContent = 'Loaded example: undefined target with all other answers favoring the model score.';
-  });
-  $('#candidateBtn').addEventListener('click', () => {
-    const values = Object.fromEntries(ENGINE.FEATURES.map(name => [name, MODEL.coefficients[name] > 0 ? 3 : 1]));
-    setValues(values);
-    render(values);
-    $('#exampleLabel').textContent = 'Loaded illustrative example: clear target, available feedback and a gap beyond simple baselines.';
-  });
+  return Object.freeze({decode, encode});
+});
 
-  $('#shareBtn').addEventListener('click', async () => {
-    const record = window.__lastDecision;
-    if (!record) return;
-    const text = shareText(record);
-    try {
-      await navigator.clipboard.writeText(text);
-      const button = $('#shareBtn');
+</script>
+  <script>
+// @ts-check
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.ML_VIEW = api;
+})(globalThis, function () {
+  'use strict';
+
+  const COPY_FEEDBACK_MS = 1500;
+
+  /** @param {import('./contracts').ViewDependencies} dependencies */
+  function createView(dependencies) {
+    const {document, config, content, diagnostics, model, engine, schedule} = dependencies;
+
+    /** @param {string} selector */
+    function element(selector) {
+      const node = document.querySelector(selector);
+      if (!node) throw new Error('Required page element is missing: ' + selector);
+      return /** @type {HTMLElement} */ (node);
+    }
+
+    const form = element('#mlForm');
+    const result = element('#resultSection');
+    const error = element('#formError');
+
+    /** @returns {import('./contracts').PartialAnswers} */
+    function readAnswers() {
+      /** @type {import('./contracts').PartialAnswers} */
+      const answers = {};
+      for (const name of config.FEATURES) {
+        const input = /** @type {HTMLInputElement|null} */ (form.querySelector(`input[name="${name}"]:checked`));
+        if (input) answers[name] = /** @type {import('./contracts').AnswerValue} */ (Number(input.value));
+      }
+      return answers;
+    }
+
+    /** @param {import('./contracts').PartialAnswers} answers */
+    function setAnswers(answers) {
+      for (const name of config.FEATURES) {
+        const input = /** @type {HTMLInputElement|null} */ (form.querySelector(`input[name="${name}"][value="${answers[name]}"]`));
+        if (input) input.checked = true;
+      }
+    }
+
+    /** @param {string} message @param {boolean} [focus] */
+    function clearResult(message, focus = false) {
+      result.classList.add('hidden');
+      error.textContent = message;
+      error.classList.toggle('hidden', !message);
+      if (focus) error.focus();
+    }
+
+    /** @param {string} selector @param {readonly string[]} items @param {string} fallback */
+    function renderList(selector, items, fallback) {
+      const list = element(selector);
+      list.replaceChildren();
+      for (const text of items.length ? items : [fallback]) {
+        const item = document.createElement('li');
+        item.textContent = text;
+        list.appendChild(item);
+      }
+    }
+
+    /** @param {ReturnType<import('./contracts').Diagnostics['describe']>} diagnostic */
+    function renderContributions(diagnostic) {
+      const maxAbs = Math.max(...diagnostic.entries.map(entry => Math.abs(entry.contribution)), Number.EPSILON);
+      for (const [selector, positive] of /** @type {const} */ ([['#forEvidence', true], ['#againstEvidence', false]])) {
+        const list = element(selector);
+        list.replaceChildren();
+        const entries = diagnostic.entries.filter(entry => positive ? entry.contribution > 0 : entry.contribution < 0);
+        if (!entries.length) {
+          const empty = document.createElement('p');
+          empty.className = 'tiny';
+          empty.textContent = `No ${positive ? 'positive' : 'negative'} contribution relative to the reference answers.`;
+          list.appendChild(empty);
+        }
+        for (const entry of entries) {
+          const item = document.createElement('div');
+          item.className = 'evidence-item' + (positive ? '' : ' negative');
+          const heading = document.createElement('div');
+          heading.className = 'evidence-head';
+          const label = document.createElement('b');
+          label.textContent = entry.label;
+          const value = document.createElement('span');
+          value.textContent = (positive ? '+' : '') + entry.contribution.toFixed(3);
+          heading.appendChild(label);
+          heading.appendChild(value);
+          const bar = document.createElement('div');
+          bar.className = 'evidence-bar';
+          const fill = document.createElement('i');
+          fill.style.width = Math.abs(entry.contribution) / maxAbs * 100 + '%';
+          bar.appendChild(fill);
+          const note = document.createElement('div');
+          note.className = 'evidence-note';
+          note.textContent = `Answer ${entry.value}; reference ${diagnostic.reference}; change in fitted log-odds.`;
+          item.appendChild(heading);
+          item.appendChild(bar);
+          item.appendChild(note);
+          list.appendChild(item);
+        }
+      }
+    }
+
+    /** @param {import('./contracts').DecisionRecord} record @param {boolean} [scroll] */
+    function renderDecision(record, scroll = true) {
+      const {values, decision} = record;
+      const copy = content.states[decision.state];
+      error.classList.add('hidden');
+      error.textContent = '';
+      element('#stamp').textContent = copy.status;
+      element('#verdictTitle').textContent = copy.title;
+      element('#verdictCopy').textContent = copy.description;
+      element('#nextStep').textContent = copy.next;
+      element('#policyVersion').textContent = `Policy ${decision.policy_version} · Model ${decision.model_version}`;
+      element('#primaryReason').textContent = content.reasons[decision.reasons[0]];
+      renderList('#reasonList', decision.reasons.map(code => content.reasons[code]), '');
+      renderList('#warningList', decision.warnings.map(code => content.warnings[code]), content.noWarnings);
+      element('#probability').textContent = decision.synthetic_score.toFixed(6);
+      element('#meterFill').style.width = decision.synthetic_score * 100 + '%';
+      const diagnostic = diagnostics.describe(values, model, engine, config);
+      element('#equation').textContent = diagnostic.equation;
+      renderContributions(diagnostic);
+      result.dataset.state = decision.state;
+      result.classList.remove('hidden');
+      if (scroll) result.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+
+    function initialize() {
+      const policy = config.DEFAULT_POLICY;
+      const checks = [`target quality ≥ ${policy.min_target_quality}`];
+      if (policy.require_feedback) checks.push(`feedback above ${policy.no_feedback_value}`);
+      if (policy.review_shift) checks.push(`review stability ≤ ${policy.low_stability_max} with feedback ≤ ${policy.sparse_feedback_max}`);
+      checks.push(`baseline first when rules or SQL reach ${policy.baseline_cutoff}`);
+      checks.push(`synthetic experiment threshold ${policy.min_score}`);
+      element('#policySummary').textContent = `Policy ${config.POLICY_VERSION}: ${checks.join('; ')}. Thresholds are design assumptions.`;
+      element('#trainingSummary').textContent = `The logistic regression was fitted to ${model.training_rows.toLocaleString()} synthetic scenarios and evaluated on ${model.metrics.holdout_rows.toLocaleString()} from the same generator. These metrics measure agreement with synthetic labels.`;
+      element('#questionCount').textContent = config.FEATURES.length + ' QUESTIONS';
+      element('#referenceSummary').textContent = `Contributions describe changes in fitted log-odds relative to all answers being ${config.ANSWER_SCALE.reference}.`;
+      const metrics = element('#metrics');
+      metrics.replaceChildren();
+      for (const [name, value] of [
+        ['Synthetic ROC AUC', model.metrics.roc_auc.toFixed(3)],
+        ['Synthetic accuracy', (model.metrics.accuracy_0_5 * 100).toFixed(1) + '%'],
+        ['Synthetic holdout rows', model.metrics.holdout_rows.toLocaleString()]
+      ]) {
+        const item = document.createElement('div');
+        item.className = 'metric';
+        const number = document.createElement('b');
+        number.textContent = value;
+        const label = document.createElement('span');
+        label.textContent = name;
+        item.appendChild(number);
+        item.appendChild(label);
+        metrics.appendChild(item);
+      }
+    }
+
+    /** @param {import('./contracts').ViewHandlers} handlers */
+    function bind(handlers) {
+      form.addEventListener('submit', event => { event.preventDefault(); handlers.submit(); });
+      form.addEventListener('change', handlers.change);
+      element('#counterexampleBtn').addEventListener('click', handlers.counterexample);
+      element('#candidateBtn').addEventListener('click', handlers.candidate);
+      element('#shareBtn').addEventListener('click', handlers.copy);
+      element('#cardBtn').addEventListener('click', handlers.card);
+      element('#editBtn').addEventListener('click', () => element('#quizSection').scrollIntoView({behavior: 'smooth'}));
+      const dialog = /** @type {HTMLDialogElement} */ (element('#aboutDialog'));
+      element('#aboutBtn').addEventListener('click', () => dialog.showModal());
+      element('#closeDialog').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    }
+
+    function copied() {
+      const button = element('#shareBtn');
       button.textContent = 'Copied';
-      setTimeout(() => { button.textContent = 'Copy result'; }, 1500);
-    } catch (_) { window.prompt('Copy result:', text); }
-  });
-
-  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-    let line = '';
-    let yy = y;
-    for (const word of text.split(' ')) {
-      const test = line ? line + ' ' + word : word;
-      if (ctx.measureText(test).width > maxWidth && line) {
-        ctx.fillText(line, x, yy); line = word; yy += lineHeight;
-      } else line = test;
+      schedule(() => { button.textContent = 'Copy result'; }, COPY_FEEDBACK_MS);
     }
-    if (line) ctx.fillText(line, x, yy);
-    return yy + lineHeight;
+
+    return Object.freeze({readAnswers, setAnswers, clearResult, renderDecision, initialize, bind, copied,
+      /** @param {string} text */
+      setExampleLabel(text) { element('#exampleLabel').textContent = text; },
+      getCanvas() { return /** @type {HTMLCanvasElement} */ (element('#shareCanvas')); }
+    });
   }
 
-  $('#cardBtn').addEventListener('click', () => {
-    const record = window.__lastDecision;
-    if (!record) return;
-    const copy = STATE_COPY[record.decision.state];
-    const canvas = $('#shareCanvas');
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#f2f2ee'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#111111'; ctx.fillRect(60, 58, 1080, 2);
-    ctx.font = '600 22px Helvetica, Arial, sans-serif'; ctx.fillText('SHOULD I USE ML?', 60, 104);
-    ctx.fillStyle = '#b23e20'; ctx.font = '600 22px Helvetica, Arial, sans-serif';
-    ctx.fillText(copy.status, 60, 166);
-    ctx.fillStyle = '#111111'; ctx.font = '500 50px Helvetica, Arial, sans-serif';
-    const nextY = wrapText(ctx, copy.title, 60, 240, 1040, 58);
-    ctx.font = '24px Helvetica, Arial, sans-serif';
-    wrapText(ctx, copy.next, 60, nextY + 32, 1040, 34);
-    ctx.fillStyle = '#555550'; ctx.font = '18px Helvetica, Arial, sans-serif';
-    ctx.fillText('Supervised prediction triage. Offline evaluation only.', 60, 550);
-    ctx.font = '16px Helvetica, Arial, sans-serif';
-    ctx.fillText('Policy ' + record.decision.policy_version + '. No validated forecast of project success.', 60, 585);
+  return Object.freeze({createView, COPY_FEEDBACK_MS});
+});
+
+</script>
+  <script>
+// @ts-check
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.ML_SHARING = api;
+})(globalThis, function () {
+  'use strict';
+
+  const CARD_STYLE = Object.freeze({
+    background: '#f2f2ee', ink: '#111111', accent: '#b23e20', muted: '#555550',
+    margin: 60, width: 1200, height: 630, contentWidth: 1040,
+    font: 'Helvetica, Arial, sans-serif'
+  });
+
+  /** @param {import('./contracts').DecisionRecord} record @param {import('./contracts').Content} content @param {string} url */
+  function formatText(record, content, url) {
+    const copy = content.states[record.decision.state];
+    return 'ML experiment readiness\n' + copy.status + '\n' + copy.title +
+      '\nNext step: ' + copy.next + '\n' + content.experimentScope +
+      '\nPolicy ' + record.decision.policy_version + '. Model ' + record.decision.model_version +
+      '. Synthetic diagnostic: ' + record.decision.synthetic_score.toFixed(6) +
+      '\n' + content.diagnosticScope + '\n' + url;
+  }
+
+  /** @param {CanvasRenderingContext2D} context @param {string} text @param {number} x @param {number} y @param {number} maxWidth @param {number} lineHeight */
+  function wrapText(context, text, x, y, maxWidth, lineHeight) {
+    let line = '';
+    let nextY = y;
+    for (const word of text.split(' ')) {
+      const candidate = line ? line + ' ' + word : word;
+      if (context.measureText(candidate).width > maxWidth && line) {
+        context.fillText(line, x, nextY);
+        line = word;
+        nextY += lineHeight;
+      } else line = candidate;
+    }
+    if (line) context.fillText(line, x, nextY);
+    return nextY + lineHeight;
+  }
+
+  /** @param {HTMLCanvasElement} canvas @param {import('./contracts').DecisionRecord} record @param {import('./contracts').Content} content */
+  function drawCard(canvas, record, content) {
+    canvas.width = CARD_STYLE.width;
+    canvas.height = CARD_STYLE.height;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas output is unavailable.');
+    const copy = content.states[record.decision.state];
+    const x = CARD_STYLE.margin;
+    context.fillStyle = CARD_STYLE.background;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = CARD_STYLE.ink;
+    context.fillRect(x, 58, canvas.width - 2 * x, 2);
+    context.font = `600 22px ${CARD_STYLE.font}`;
+    context.fillText('ML EXPERIMENT READINESS', x, 104);
+    context.fillStyle = CARD_STYLE.accent;
+    context.fillText(copy.status, x, 166);
+    context.fillStyle = CARD_STYLE.ink;
+    context.font = `500 50px ${CARD_STYLE.font}`;
+    const nextY = wrapText(context, copy.title, x, 240, CARD_STYLE.contentWidth, 58);
+    context.font = `24px ${CARD_STYLE.font}`;
+    wrapText(context, copy.next, x, nextY + 32, CARD_STYLE.contentWidth, 34);
+    context.fillStyle = CARD_STYLE.muted;
+    context.font = `18px ${CARD_STYLE.font}`;
+    context.fillText(content.experimentScope, x, 550);
+    context.font = `16px ${CARD_STYLE.font}`;
+    context.fillText('Policy ' + record.decision.policy_version + '. ' + content.diagnosticScope, x, 585);
+    return canvas;
+  }
+
+  /** @param {Document} document @param {HTMLCanvasElement} canvas @param {import('./contracts').DecisionRecord} record @param {import('./contracts').Content} content */
+  function downloadCard(document, canvas, record, content) {
+    drawCard(canvas, record, content);
     const link = document.createElement('a');
-    link.download = 'should-i-use-ml-' + record.decision.state + '.png';
+    link.download = 'ml-experiment-' + record.decision.state + '.png';
     link.href = canvas.toDataURL('image/png');
     link.click();
-  });
+  }
 
-  const dialog = $('#aboutDialog');
-  $('#aboutBtn').addEventListener('click', () => dialog.showModal());
-  $('#closeDialog').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  const metrics = MODEL.metrics;
-  $('#metrics').innerHTML = [
-    ['Synthetic ROC AUC', metrics.roc_auc.toFixed(3)],
-    ['Synthetic accuracy', (metrics.accuracy_0_5 * 100).toFixed(1) + '%'],
-    ['Synthetic holdout rows', metrics.holdout_rows.toLocaleString()]
-  ].map(item => '<div class="metric"><b>' + item[1] + '</b><span>' + item[0] + '</span></div>').join('');
-  loadUrl();
-})();
+  return Object.freeze({CARD_STYLE, formatText, drawCard, downloadCard});
+});
+
+</script>
+  <script>
+// @ts-check
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.ML_APP = api;
+  if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+    const view = root.ML_VIEW.createView({document, config: root.ML_CONFIG, content: root.ML_CONTENT,
+      diagnostics: root.ML_DIAGNOSTICS, model: root.SHOULD_I_USE_ML_MODEL, engine: root.ML_DECISION,
+      schedule: (callback, delay) => setTimeout(callback, delay)});
+    api.createApp({model: root.SHOULD_I_USE_ML_MODEL, engine: root.ML_DECISION, config: root.ML_CONFIG,
+      content: root.ML_CONTENT, urlState: root.ML_URL_STATE, sharing: root.ML_SHARING, view,
+      document, location, history, clipboard: navigator.clipboard,
+      prompt: (message, text) => window.prompt(message, text)}).start();
+  }
+})(globalThis, function () {
+  'use strict';
+
+  /** @param {import('./contracts').AppDependencies} dependencies */
+  function createApp(dependencies) {
+    const {model, engine, config, content, urlState, sharing, view, document, location, history, clipboard, prompt} = dependencies;
+    /** @type {import('./contracts').DecisionRecord|null} */
+    let currentDecision = null;
+    let started = false;
+
+    /** @param {string} message @param {boolean} [focus] */
+    function invalidate(message, focus = false) {
+      currentDecision = null;
+      view.clearResult(message, focus);
+    }
+
+    /** @param {unknown} values @param {boolean} [scroll] */
+    function evaluateAnswers(values, scroll = true) {
+      try {
+        const answers = engine.validateValues(values);
+        const decision = engine.evaluate(answers, model);
+        const record = Object.freeze({values: Object.freeze({...answers}), decision,
+          title: content.states[decision.state].title});
+        view.renderDecision(record, scroll);
+        currentDecision = record;
+        try {
+          history.replaceState(null, '', location.pathname + '?' + urlState.encode(answers, config) + '#resultSection');
+        } catch {
+          // File URLs can restrict history updates; copy and image output remain available.
+        }
+        return record;
+      } catch (error) {
+        if (error instanceof engine.InputValidationError) {
+          const supplied = values && typeof values === 'object' ? values : {};
+          const missing = config.FEATURES.filter(name => !Object.prototype.hasOwnProperty.call(supplied, name));
+          invalidate(missing.length ? 'Complete every answer. Missing: ' + missing.map(name => config.LABELS[name]).join(', ') + '.'
+            : 'An answer is invalid. Select one option for each question.', scroll);
+        } else {
+          invalidate('The application could not evaluate this scenario. Check the model and policy configuration.', scroll);
+        }
+        return null;
+      }
+    }
+
+    /** @param {boolean} undefinedTarget */
+    function loadExample(undefinedTarget) {
+      const positive = undefinedTarget ? config.ANSWER_SCALE.max : config.ANSWER_SCALE.max - 1;
+      const negative = undefinedTarget ? config.ANSWER_SCALE.min : config.ANSWER_SCALE.min + 1;
+      const values = /** @type {import('./contracts').PartialAnswers} */ (Object.fromEntries(
+        config.FEATURES.map(name => [name, model.coefficients[name] > 0 ? positive : negative])));
+      if (undefinedTarget) values.target_quality = config.ANSWER_SCALE.min;
+      view.setAnswers(values);
+      evaluateAnswers(values);
+      view.setExampleLabel(undefinedTarget ? content.examples.undefinedTarget : content.examples.candidate);
+    }
+
+    async function copyResult() {
+      if (!currentDecision) return;
+      const text = sharing.formatText(currentDecision, content, location.href);
+      try {
+        if (!clipboard) throw new Error('Clipboard output is unavailable.');
+        await clipboard.writeText(text);
+        view.copied();
+      } catch {
+        prompt('Copy result:', text);
+      }
+    }
+
+    function start() {
+      if (started) return;
+      started = true;
+      try {
+        engine.validateModel(model);
+        engine.validatePolicy(config.DEFAULT_POLICY);
+        view.initialize();
+      } catch {
+        invalidate('The application could not start. Check the model and policy configuration.');
+        return;
+      }
+      view.bind({
+        submit() { view.setExampleLabel(''); evaluateAnswers(view.readAnswers()); },
+        change() { view.setExampleLabel(''); if (currentDecision) invalidate('Answers changed. Select Check to refresh the decision.'); },
+        counterexample() { loadExample(true); }, candidate() { loadExample(false); },
+        copy: copyResult,
+        card() { if (currentDecision) sharing.downloadCard(document, view.getCanvas(), currentDecision, content); }
+      });
+      const restored = urlState.decode(location.search, config);
+      if (restored.kind === 'empty') return;
+      if (restored.kind === 'invalid') {
+        invalidate('This link contains invalid or duplicate answers. Complete every answer to continue.');
+        return;
+      }
+      view.setAnswers(restored.values);
+      if (restored.kind === 'partial') {
+        invalidate('This link is incomplete. Complete every answer before requesting a result.');
+        return;
+      }
+      evaluateAnswers(restored.values, false);
+    }
+
+    return Object.freeze({start, evaluateAnswers, getCurrentDecision: () => currentDecision});
+  }
+
+  return Object.freeze({createApp});
+});
 
 </script>
 </body>

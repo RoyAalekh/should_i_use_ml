@@ -8,6 +8,9 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const engine = require('../decision.js');
+const config = require('../config.js');
+const diagnostics = require('../diagnostics.js');
+const content = require('../content.js');
 const context = {window: {}};
 vm.runInNewContext(fs.readFileSync(path.join(root, 'model.js'), 'utf8'), context);
 const model = context.window.SHOULD_I_USE_ML_MODEL;
@@ -99,9 +102,40 @@ test('score respects each coefficient direction on the ordinal domain', () => {
 
 test('centered contributions reconstruct raw logit including the reference intercept', () => {
   const values = {...favorable(), target_quality: 0};
-  const reconstructed = engine.rawScore(middle(), model) +
-    engine.FEATURES.reduce((sum, name) => sum + model.coefficients[name] * (values[name] - 2), 0);
-  assert(Math.abs(reconstructed - engine.rawScore(values, model)) < 1e-12);
+  const result = diagnostics.describe(values, model, engine, config);
+  const reconstructed = result.referenceLogit + result.entries.reduce((sum, item) => sum + item.contribution, 0);
+  assert(Math.abs(reconstructed - result.rawLogit) < 1e-12);
+  assert.equal(result.score, engine.syntheticScore(values, model));
+  assert(result.equation.includes('0.999252867'));
+});
+
+test('results retain the effective policy and model version without mutable defaults', () => {
+  const defaults = engine.evaluate(favorable(), model);
+  const custom = engine.evaluate(favorable(), model, {min_score: 0.7, small_dataset_max: 0});
+  assert.equal(custom.model_version, model.version);
+  assert.equal(custom.effective_policy.min_score, 0.7);
+  assert.equal(custom.effective_policy.small_dataset_max, 0);
+  assert.equal(defaults.effective_policy.min_score, 0.55);
+  for (const object of [config, config.FEATURES, config.DEFAULT_POLICY, custom, custom.effective_policy, custom.reasons, custom.warnings]) {
+    assert(Object.isFrozen(object));
+  }
+  assert.throws(() => { custom.effective_policy.min_score = 0.1; }, TypeError);
+});
+
+test('input, model and policy failures have distinct error classes', () => {
+  assert.throws(() => engine.evaluate({}, model), engine.InputValidationError);
+  assert.throws(() => engine.evaluate(favorable(), {...model, coefficients: {}}), engine.ModelValidationError);
+  assert.throws(() => engine.evaluate(favorable(), model, {min_score: -1}), engine.PolicyValidationError);
+});
+
+test('every fixture result has complete state, reason and warning copy', () => {
+  const fixtures = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/decision_cases.json'), 'utf8'));
+  for (const row of fixtures.valid_cases) {
+    const result = engine.evaluate(row.input, model);
+    for (const field of ['status', 'title', 'description', 'next']) assert(content.states[result.state][field]);
+    for (const reason of result.reasons) assert(content.reasons[reason]);
+    for (const warning of result.warnings) assert(content.warnings[warning]);
+  }
 });
 
 test('published model is byte-identical and standalone embeds current source', () => {
@@ -109,7 +143,9 @@ test('published model is byte-identical and standalone embeds current source', (
   assert.equal(crypto.createHash('sha256').update(read('model.js')).digest('hex'),
     '72d07ff0d3b2235cb60332d0481555e8fd7fa8a3a42b82706909b08e467da585');
   const standalone = read('standalone.html');
-  for (const name of ['model.js', 'decision.js', 'app.js']) assert(standalone.includes(read(name)), name);
+  for (const name of ['config.js', 'model.js', 'decision.js', 'content.js', 'diagnostics.js', 'url-state.js', 'result-view.js', 'sharing.js', 'app.js']) {
+    assert(standalone.includes(read(name)), name);
+  }
   assert(!/<script src=/.test(standalone));
   const index = read('index.html');
   assert(!/\bchecked\b/.test(index));
@@ -127,8 +163,11 @@ test('Python and JavaScript agree on all checked-in parity fixtures', () => {
   for (const fixture of cases) {
     const actual = engine.evaluate(fixture.input, model);
     assert(Math.abs(actual.synthetic_score - fixture.expected.synthetic_score) < 1e-12, fixture.case_id);
-    const withoutScore = object => Object.fromEntries(Object.entries(object).filter(([key]) => key !== 'synthetic_score'));
-    assert.deepEqual(withoutScore(actual), withoutScore(fixture.expected), fixture.case_id);
+    const frozenFields = Object.keys(fixture.expected).filter(key => key !== 'synthetic_score');
+    const select = object => Object.fromEntries(frozenFields.map(key => [key, object[key]]));
+    assert.deepEqual(select(actual), select(fixture.expected), fixture.case_id);
+    assert.equal(actual.model_version, model.version);
+    assert.deepEqual(actual.effective_policy, engine.DEFAULT_POLICY);
   }
   for (const fixture of fixtures.invalid_cases || []) {
     assert.throws(() => engine.evaluate(fixture.input, model), TypeError, fixture.case_id);

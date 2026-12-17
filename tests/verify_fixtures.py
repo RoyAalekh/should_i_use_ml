@@ -1,19 +1,39 @@
 #!/usr/bin/env python3
-"""Independently verify frozen JS regression fixtures with Python's stdlib.
-
-This is an implementation-parity check, not a real-world evaluation. It never
-regenerates expected outputs from the JavaScript implementation under test.
-Run: python tests/verify_fixtures.py
-"""
+"""Verify frozen regression expectations with an independent Python implementation."""
 from __future__ import annotations
 
 import hashlib
 import json
 import math
 from pathlib import Path
+from typing import TypedDict, cast
+
+
+class ReferencePolicy(TypedDict):
+    version: str
+    min_target_quality: int
+    min_score: float
+    baseline_cutoff: int
+    require_feedback: bool
+    review_shift: bool
+
+
+class ReferenceModel(TypedDict):
+    features: list[str]
+    intercept: float
+    coefficients: dict[str, float]
+
+
+class ExpectedResult(TypedDict):
+    policy_version: str
+    state: str
+    eligible_for_experiment: bool
+    synthetic_score: float
+    reasons: list[str]
+    warnings: list[str]
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_POLICY = {
+EXPECTED_POLICY: ReferencePolicy = {
     "version": "0.1.0",
     "min_target_quality": 2,
     "min_score": 0.55,
@@ -21,10 +41,12 @@ EXPECTED_POLICY = {
     "require_feedback": True,
     "review_shift": True,
 }
+LOW_ORDINAL = 1
+METHOD_PRESSURE_MINIMUM = 3
 MODEL_SHA256 = "72d07ff0d3b2235cb60332d0481555e8fd7fa8a3a42b82706909b08e467da585"
 
 
-def evaluate(values: dict, model: dict) -> dict:
+def evaluate(values: object, model: ReferenceModel) -> ExpectedResult:
     features = model["features"]
     if not isinstance(values, dict) or set(values) != set(features):
         raise ValueError("Provide exactly the ten feature names.")
@@ -35,12 +57,12 @@ def evaluate(values: dict, model: dict) -> dict:
     z = model["intercept"] + sum(model["coefficients"][name] * values[name] for name in features)
     score = 1 / (1 + math.exp(-z)) if z >= 0 else math.exp(z) / (1 + math.exp(z))
     predicates = [
-        (values["target_quality"] < 2, "target_below_minimum"),
-        (values["feedback_loop"] == 0, "no_feedback"),
-        (values["distribution_stability"] <= 1 and values["feedback_loop"] <= 1, "shift_with_sparse_feedback"),
-        (values["rule_solution"] >= 3, "rules_sufficient"),
-        (values["sql_sufficiency"] >= 3, "sql_sufficient"),
-        (score < 0.55, "synthetic_score_below_threshold"),
+        (values["target_quality"] < EXPECTED_POLICY["min_target_quality"], "target_below_minimum"),
+        (EXPECTED_POLICY["require_feedback"] and values["feedback_loop"] == 0, "no_feedback"),
+        (EXPECTED_POLICY["review_shift"] and values["distribution_stability"] <= LOW_ORDINAL and values["feedback_loop"] <= LOW_ORDINAL, "shift_with_sparse_feedback"),
+        (values["rule_solution"] >= EXPECTED_POLICY["baseline_cutoff"], "rules_sufficient"),
+        (values["sql_sufficiency"] >= EXPECTED_POLICY["baseline_cutoff"], "sql_sufficient"),
+        (score < EXPECTED_POLICY["min_score"], "synthetic_score_below_threshold"),
     ]
     reasons = [reason for applies, reason in predicates if applies]
     if predicates[0][0]:
@@ -54,10 +76,10 @@ def evaluate(values: dict, model: dict) -> dict:
     else:
         state = "experiment_candidate"
     warnings = [reason for applies, reason in [
-        (values["data_scale"] <= 1, "small_dataset"),
-        (values["distribution_stability"] <= 1, "unstable_distribution"),
-        (values["ai_pressure"] >= 3, "method_pressure"),
-        (values["feedback_loop"] == 1, "delayed_feedback"),
+        (values["data_scale"] <= LOW_ORDINAL, "small_dataset"),
+        (values["distribution_stability"] <= LOW_ORDINAL, "unstable_distribution"),
+        (values["ai_pressure"] >= METHOD_PRESSURE_MINIMUM, "method_pressure"),
+        (values["feedback_loop"] == LOW_ORDINAL, "delayed_feedback"),
     ] if applies]
     return {
         "policy_version": EXPECTED_POLICY["version"],
@@ -72,7 +94,7 @@ def evaluate(values: dict, model: dict) -> dict:
 def main() -> None:
     model_bytes = (ROOT / "model.js").read_bytes()
     assert hashlib.sha256(model_bytes).hexdigest() == MODEL_SHA256, "Model changed; review and update reference fixtures explicitly."
-    model = json.loads(model_bytes.decode("utf-8").split("=", 1)[1].strip().rstrip(";"))
+    model = cast(ReferenceModel, json.loads(model_bytes.decode("utf-8").split("=", 1)[1].strip().rstrip(";")))
     fixtures = json.loads((ROOT / "tests/fixtures/decision_cases.json").read_text(encoding="utf-8"))
     assert fixtures["policy"] == EXPECTED_POLICY
     assert len(fixtures["valid_cases"]) == 220

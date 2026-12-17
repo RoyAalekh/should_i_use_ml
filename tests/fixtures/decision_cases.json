@@ -1,0 +1,6395 @@
+{
+  "policy": {
+    "version": "0.1.0",
+    "min_target_quality": 2,
+    "min_score": 0.55,
+    "baseline_cutoff": 3,
+    "require_feedback": true,
+    "review_shift": true
+  },
+  "valid_cases": [
+    {
+      "case_id": "reported_target_zero",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 4,
+        "target_quality": 0,
+        "pattern_complexity": 4,
+        "rule_solution": 0,
+        "generalization_need": 4,
+        "feedback_loop": 4,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9992528674035113,
+        "reasons": [
+          "target_below_minimum"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "ambiguous_target_one",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 4,
+        "target_quality": 1,
+        "pattern_complexity": 4,
+        "rule_solution": 0,
+        "generalization_need": 4,
+        "feedback_loop": 4,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.999734964645041,
+        "reasons": [
+          "target_below_minimum"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "all_midpoint",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": 2,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.4230048384738462,
+        "reasons": [
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "all_zero",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 0,
+        "target_quality": 0,
+        "pattern_complexity": 0,
+        "rule_solution": 0,
+        "generalization_need": 0,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.008817312739412029,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "all_four",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 4,
+        "target_quality": 4,
+        "pattern_complexity": 4,
+        "rule_solution": 4,
+        "generalization_need": 4,
+        "feedback_loop": 4,
+        "sql_sufficiency": 4,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9837180340171938,
+        "reasons": [
+          "rules_sufficient",
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "favorable_defined",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 4,
+        "target_quality": 4,
+        "pattern_complexity": 4,
+        "rule_solution": 0,
+        "generalization_need": 4,
+        "feedback_loop": 4,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9999881830949996,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "plausible_candidate",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9971780056803307,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "small_dataset",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9870268457063708,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "one_off_decision",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 0,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9793592765099652,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "no_feedback",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 0,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9936259834575313,
+        "reasons": [
+          "no_feedback"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "delayed_feedback_stable",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9951403426889027,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "shift_delayed_feedback",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "review_shift",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9867283360137902,
+        "reasons": [
+          "shift_with_sparse_feedback"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "shift_regular_feedback",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9922657552200718,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "rules_sufficient",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.986655005844865,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "sql_sufficient",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 3,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9891093704959284,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "overlapping_gates",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 0,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 3,
+        "feedback_loop": 0,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.018605500480307645,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "target_boundary_one",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9779848190020907,
+        "reasons": [
+          "target_below_minimum"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "target_boundary_two",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 2,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9920816587130766,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "rule_boundary_two",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9938512105023841,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "rule_boundary_three",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.986655005844865,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_000",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 0,
+        "rule_solution": 0,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.41544958396854514,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_001",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 0,
+        "rule_solution": 0,
+        "generalization_need": 3,
+        "feedback_loop": 4,
+        "sql_sufficiency": 4,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.8989277526255363,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_002",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": 1,
+        "pattern_complexity": 0,
+        "rule_solution": 3,
+        "generalization_need": 0,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 3,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.04070338588768073,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_003",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 0,
+        "target_quality": 1,
+        "pattern_complexity": 1,
+        "rule_solution": 4,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 0,
+        "ai_pressure": 1,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.09395510242952276,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_004",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 2,
+        "target_quality": 3,
+        "pattern_complexity": 0,
+        "rule_solution": 0,
+        "generalization_need": 1,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 1,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.14407372611789337,
+        "reasons": [
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_005",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 1,
+        "pattern_complexity": 0,
+        "rule_solution": 2,
+        "generalization_need": 4,
+        "feedback_loop": 1,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.16232549496618814,
+        "reasons": [
+          "target_below_minimum",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_006",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 1,
+        "target_quality": 2,
+        "pattern_complexity": 4,
+        "rule_solution": 4,
+        "generalization_need": 2,
+        "feedback_loop": 0,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.11176968820139109,
+        "reasons": [
+          "no_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_007",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 3,
+        "target_quality": 0,
+        "pattern_complexity": 2,
+        "rule_solution": 3,
+        "generalization_need": 0,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 2,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.026366400164775667,
+        "reasons": [
+          "target_below_minimum",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_008",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 4,
+        "pattern_complexity": 0,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9758447058502518,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_009",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 1,
+        "rule_solution": 3,
+        "generalization_need": 1,
+        "feedback_loop": 0,
+        "sql_sufficiency": 3,
+        "ai_pressure": 3,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.03554174433127014,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_010",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 4,
+        "pattern_complexity": 3,
+        "rule_solution": 3,
+        "generalization_need": 2,
+        "feedback_loop": 3,
+        "sql_sufficiency": 3,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.7089202614779256,
+        "reasons": [
+          "rules_sufficient",
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_011",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 2,
+        "rule_solution": 3,
+        "generalization_need": 0,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 3,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.10794423193227129,
+        "reasons": [
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_012",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 4,
+        "target_quality": 3,
+        "pattern_complexity": 1,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 1,
+        "sql_sufficiency": 4,
+        "ai_pressure": 3,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "review_shift",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.12402209858528537,
+        "reasons": [
+          "shift_with_sparse_feedback",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_013",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 0,
+        "pattern_complexity": 2,
+        "rule_solution": 3,
+        "generalization_need": 0,
+        "feedback_loop": 3,
+        "sql_sufficiency": 2,
+        "ai_pressure": 4,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.051315778237615114,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_014",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 1,
+        "target_quality": 0,
+        "pattern_complexity": 4,
+        "rule_solution": 3,
+        "generalization_need": 1,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.030590268684521253,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_015",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 4,
+        "target_quality": 0,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 1,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 3,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.3297811389146725,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_016",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 1,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 4,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.613442588001931,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_017",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 0,
+        "target_quality": 4,
+        "pattern_complexity": 0,
+        "rule_solution": 1,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 1,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9124046106868898,
+        "reasons": [
+          "no_feedback"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_018",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 2,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 0,
+        "feedback_loop": 4,
+        "sql_sufficiency": 1,
+        "ai_pressure": 1,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.5619826539905421,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_019",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 0,
+        "rule_solution": 4,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.7682217210298439,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_020",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 1,
+        "target_quality": 3,
+        "pattern_complexity": 4,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 4,
+        "sql_sufficiency": 2,
+        "ai_pressure": 3,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9119875470712007,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_021",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 3,
+        "target_quality": 1,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 4,
+        "feedback_loop": 3,
+        "sql_sufficiency": 3,
+        "ai_pressure": 4,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.4339926518726649,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_022",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 4,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 1,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 4,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.07174189884927118,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_023",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": 1,
+        "pattern_complexity": 4,
+        "rule_solution": 2,
+        "generalization_need": 4,
+        "feedback_loop": 4,
+        "sql_sufficiency": 3,
+        "ai_pressure": 1,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.8044824766384343,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_024",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 2,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 3,
+        "generalization_need": 1,
+        "feedback_loop": 4,
+        "sql_sufficiency": 3,
+        "ai_pressure": 3,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.009546020758471531,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_025",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 1,
+        "target_quality": 3,
+        "pattern_complexity": 2,
+        "rule_solution": 4,
+        "generalization_need": 0,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.18631611798067937,
+        "reasons": [
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_026",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 2,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9541686595226414,
+        "reasons": [
+          "no_feedback",
+          "rules_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_027",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 1,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.11885174575470109,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_028",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 0,
+        "target_quality": 2,
+        "pattern_complexity": 1,
+        "rule_solution": 3,
+        "generalization_need": 1,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 2,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.0029357221488952876,
+        "reasons": [
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_029",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 0,
+        "target_quality": 2,
+        "pattern_complexity": 2,
+        "rule_solution": 4,
+        "generalization_need": 3,
+        "feedback_loop": 0,
+        "sql_sufficiency": 1,
+        "ai_pressure": 3,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.19892012926113775,
+        "reasons": [
+          "no_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_030",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 4,
+        "target_quality": 1,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 4,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 2,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.4698465105013408,
+        "reasons": [
+          "target_below_minimum",
+          "shift_with_sparse_feedback",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_031",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 0,
+        "target_quality": 4,
+        "pattern_complexity": 0,
+        "rule_solution": 3,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.654333185678091,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "rules_sufficient"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_032",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 0,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 2,
+        "feedback_loop": 4,
+        "sql_sufficiency": 2,
+        "ai_pressure": 3,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.44575047215147034,
+        "reasons": [
+          "target_below_minimum",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_033",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 3,
+        "target_quality": 0,
+        "pattern_complexity": 0,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 4,
+        "sql_sufficiency": 1,
+        "ai_pressure": 2,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.14132346964683104,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_034",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 4,
+        "rule_solution": 2,
+        "generalization_need": 0,
+        "feedback_loop": 4,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.7187792569730648,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_035",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 3,
+        "target_quality": 1,
+        "pattern_complexity": 1,
+        "rule_solution": 4,
+        "generalization_need": 1,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.0025783175196166016,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_036",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 4,
+        "pattern_complexity": 2,
+        "rule_solution": 1,
+        "generalization_need": 1,
+        "feedback_loop": 4,
+        "sql_sufficiency": 3,
+        "ai_pressure": 2,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.929588567151535,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_037",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 1,
+        "target_quality": 3,
+        "pattern_complexity": 2,
+        "rule_solution": 3,
+        "generalization_need": 2,
+        "feedback_loop": 4,
+        "sql_sufficiency": 3,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.4917109834796064,
+        "reasons": [
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_038",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 4,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 4,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.47788444629896804,
+        "reasons": [
+          "target_below_minimum",
+          "shift_with_sparse_feedback",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_039",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 2,
+        "target_quality": 4,
+        "pattern_complexity": 4,
+        "rule_solution": 0,
+        "generalization_need": 0,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9825707161604443,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_040",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 4,
+        "pattern_complexity": 4,
+        "rule_solution": 3,
+        "generalization_need": 2,
+        "feedback_loop": 3,
+        "sql_sufficiency": 4,
+        "ai_pressure": 4,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.21387457681209773,
+        "reasons": [
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_041",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 3,
+        "sql_sufficiency": 2,
+        "ai_pressure": 3,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9902444910973741,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_042",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 4,
+        "target_quality": 3,
+        "pattern_complexity": 4,
+        "rule_solution": 3,
+        "generalization_need": 0,
+        "feedback_loop": 0,
+        "sql_sufficiency": 2,
+        "ai_pressure": 1,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.5223468604402379,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_043",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 3,
+        "target_quality": 2,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 1,
+        "feedback_loop": 1,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.7241384624358231,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_044",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 3,
+        "target_quality": 4,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 1,
+        "feedback_loop": 4,
+        "sql_sufficiency": 2,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.976446655561442,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_045",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 0,
+        "target_quality": 2,
+        "pattern_complexity": 2,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 4,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.17780394312342943,
+        "reasons": [
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_046",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 4,
+        "target_quality": 1,
+        "pattern_complexity": 1,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 4,
+        "sql_sufficiency": 4,
+        "ai_pressure": 2,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.20650723828696513,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_047",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 3,
+        "target_quality": 0,
+        "pattern_complexity": 4,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 4,
+        "sql_sufficiency": 3,
+        "ai_pressure": 3,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.07792298777159533,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_048",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 4,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 0,
+        "feedback_loop": 4,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.8044035479162777,
+        "reasons": [
+          "rules_sufficient",
+          "sql_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_049",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 0,
+        "target_quality": 3,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 4,
+        "feedback_loop": 1,
+        "sql_sufficiency": 4,
+        "ai_pressure": 3,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.10974880189256297,
+        "reasons": [
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_050",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 1,
+        "target_quality": 2,
+        "pattern_complexity": 1,
+        "rule_solution": 3,
+        "generalization_need": 0,
+        "feedback_loop": 0,
+        "sql_sufficiency": 4,
+        "ai_pressure": 3,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.010685004117233719,
+        "reasons": [
+          "no_feedback",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_051",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 4,
+        "target_quality": 0,
+        "pattern_complexity": 1,
+        "rule_solution": 0,
+        "generalization_need": 1,
+        "feedback_loop": 0,
+        "sql_sufficiency": 3,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.28900705833965806,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_052",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 0,
+        "target_quality": 0,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 4,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.2727076098895456,
+        "reasons": [
+          "target_below_minimum",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_053",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 1,
+        "target_quality": 2,
+        "pattern_complexity": 2,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 0,
+        "sql_sufficiency": 2,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.7110767127878966,
+        "reasons": [
+          "no_feedback"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_054",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 0,
+        "feedback_loop": 4,
+        "sql_sufficiency": 2,
+        "ai_pressure": 4,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.5172693652868365,
+        "reasons": [
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_055",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 4,
+        "target_quality": 0,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 0,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 4,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.007165235021474368,
+        "reasons": [
+          "target_below_minimum",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_056",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 3,
+        "target_quality": 2,
+        "pattern_complexity": 0,
+        "rule_solution": 2,
+        "generalization_need": 0,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.5958537647984256,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_057",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 0,
+        "target_quality": 1,
+        "pattern_complexity": 4,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 3,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9772846622525867,
+        "reasons": [
+          "target_below_minimum"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_058",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 0,
+        "target_quality": 4,
+        "pattern_complexity": 4,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 1,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.4826934082799968,
+        "reasons": [
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_059",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 4,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 1,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.7181092556610712,
+        "reasons": [
+          "target_below_minimum"
+        ],
+        "warnings": [
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_060",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 0,
+        "rule_solution": 1,
+        "generalization_need": 2,
+        "feedback_loop": 1,
+        "sql_sufficiency": 2,
+        "ai_pressure": 3,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.03706567112051773,
+        "reasons": [
+          "target_below_minimum",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_061",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 3,
+        "target_quality": 1,
+        "pattern_complexity": 4,
+        "rule_solution": 4,
+        "generalization_need": 4,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 3,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.24494690648760095,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_062",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 2,
+        "pattern_complexity": 1,
+        "rule_solution": 1,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 4,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.6448688676934535,
+        "reasons": [
+          "no_feedback",
+          "sql_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_063",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 0,
+        "target_quality": 4,
+        "pattern_complexity": 3,
+        "rule_solution": 3,
+        "generalization_need": 2,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 3,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.7817389734303455,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_064",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 1,
+        "rule_solution": 3,
+        "generalization_need": 4,
+        "feedback_loop": 4,
+        "sql_sufficiency": 2,
+        "ai_pressure": 1,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.09328370374764115,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_065",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 3,
+        "target_quality": 2,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 1,
+        "sql_sufficiency": 2,
+        "ai_pressure": 4,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.7142860118326243,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_066",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 4,
+        "target_quality": 4,
+        "pattern_complexity": 2,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 4,
+        "sql_sufficiency": 4,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.99271319547395,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_067",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 4,
+        "target_quality": 0,
+        "pattern_complexity": 2,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.5110664030901505,
+        "reasons": [
+          "target_below_minimum",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_068",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 3,
+        "target_quality": 1,
+        "pattern_complexity": 4,
+        "rule_solution": 1,
+        "generalization_need": 4,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9910580440870296,
+        "reasons": [
+          "target_below_minimum"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_069",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 1,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.34017352433931064,
+        "reasons": [
+          "target_below_minimum",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_070",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 1,
+        "target_quality": 1,
+        "pattern_complexity": 0,
+        "rule_solution": 4,
+        "generalization_need": 0,
+        "feedback_loop": 4,
+        "sql_sufficiency": 3,
+        "ai_pressure": 1,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.0027171782356672594,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_071",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 3,
+        "target_quality": 0,
+        "pattern_complexity": 3,
+        "rule_solution": 3,
+        "generalization_need": 1,
+        "feedback_loop": 3,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.014016797667129304,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_072",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 0,
+        "feedback_loop": 3,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.337876150244981,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_073",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 1,
+        "target_quality": 2,
+        "pattern_complexity": 4,
+        "rule_solution": 3,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 1,
+        "ai_pressure": 3,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.39177090533391457,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_074",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 1,
+        "target_quality": 2,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 4,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 2,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.16843431057755048,
+        "reasons": [
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_075",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 1,
+        "rule_solution": 2,
+        "generalization_need": 1,
+        "feedback_loop": 0,
+        "sql_sufficiency": 1,
+        "ai_pressure": 3,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.10168979659874025,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_076",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 1,
+        "feedback_loop": 1,
+        "sql_sufficiency": 4,
+        "ai_pressure": 2,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.2335007321983272,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_077",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 2,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 3,
+        "sql_sufficiency": 3,
+        "ai_pressure": 1,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.543062041108514,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_078",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 4,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 1,
+        "sql_sufficiency": 3,
+        "ai_pressure": 0,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.987898823566574,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_079",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 4,
+        "feedback_loop": 4,
+        "sql_sufficiency": 2,
+        "ai_pressure": 3,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9892143371320123,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_080",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 0,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 1,
+        "sql_sufficiency": 3,
+        "ai_pressure": 2,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.04350984533082706,
+        "reasons": [
+          "target_below_minimum",
+          "shift_with_sparse_feedback",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_081",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 1,
+        "target_quality": 0,
+        "pattern_complexity": 1,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 0,
+        "sql_sufficiency": 2,
+        "ai_pressure": 4,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.01013206954231516,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_082",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 1,
+        "target_quality": 2,
+        "pattern_complexity": 4,
+        "rule_solution": 1,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 3,
+        "ai_pressure": 3,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.563771534483264,
+        "reasons": [
+          "no_feedback",
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_083",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 4,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 0,
+        "sql_sufficiency": 1,
+        "ai_pressure": 1,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9834241229531235,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_084",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 1,
+        "target_quality": 0,
+        "pattern_complexity": 4,
+        "rule_solution": 2,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 2,
+        "ai_pressure": 1,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.3334068129743204,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_085",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": 3,
+        "pattern_complexity": 2,
+        "rule_solution": 0,
+        "generalization_need": 3,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 3,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9043714466586877,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_086",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 4,
+        "target_quality": 0,
+        "pattern_complexity": 1,
+        "rule_solution": 3,
+        "generalization_need": 0,
+        "feedback_loop": 1,
+        "sql_sufficiency": 3,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.01134515347519336,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_087",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 1,
+        "target_quality": 0,
+        "pattern_complexity": 0,
+        "rule_solution": 3,
+        "generalization_need": 0,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 4,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.0007563084709093276,
+        "reasons": [
+          "target_below_minimum",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_088",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 4,
+        "target_quality": 2,
+        "pattern_complexity": 4,
+        "rule_solution": 4,
+        "generalization_need": 4,
+        "feedback_loop": 3,
+        "sql_sufficiency": 2,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.8118656177758141,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_089",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 4,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 4,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.8070945092056174,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_090",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 4,
+        "target_quality": 4,
+        "pattern_complexity": 2,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "review_shift",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9969128734149988,
+        "reasons": [
+          "shift_with_sparse_feedback"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_091",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 1,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 0,
+        "sql_sufficiency": 3,
+        "ai_pressure": 3,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.33581770783558296,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_092",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 1,
+        "target_quality": 2,
+        "pattern_complexity": 0,
+        "rule_solution": 3,
+        "generalization_need": 1,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 3,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.05534262678939808,
+        "reasons": [
+          "no_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_093",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 0,
+        "target_quality": 3,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 1,
+        "ai_pressure": 3,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.8517466526514256,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_094",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 3,
+        "target_quality": 4,
+        "pattern_complexity": 0,
+        "rule_solution": 2,
+        "generalization_need": 1,
+        "feedback_loop": 1,
+        "sql_sufficiency": 0,
+        "ai_pressure": 2,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9529688599770023,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_095",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 0,
+        "target_quality": 0,
+        "pattern_complexity": 0,
+        "rule_solution": 4,
+        "generalization_need": 4,
+        "feedback_loop": 3,
+        "sql_sufficiency": 0,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.021176499466062707,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_096",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 4,
+        "rule_solution": 0,
+        "generalization_need": 1,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.18784991444117685,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_097",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 3,
+        "target_quality": 1,
+        "pattern_complexity": 1,
+        "rule_solution": 2,
+        "generalization_need": 1,
+        "feedback_loop": 4,
+        "sql_sufficiency": 2,
+        "ai_pressure": 1,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.21266298746701787,
+        "reasons": [
+          "target_below_minimum",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_098",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 1,
+        "target_quality": 0,
+        "pattern_complexity": 0,
+        "rule_solution": 0,
+        "generalization_need": 0,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 1,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.4280612535750504,
+        "reasons": [
+          "target_below_minimum",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_099",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 0,
+        "pattern_complexity": 4,
+        "rule_solution": 3,
+        "generalization_need": 0,
+        "feedback_loop": 3,
+        "sql_sufficiency": 0,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.5028893493254186,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_100",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 1,
+        "rule_solution": 0,
+        "generalization_need": 1,
+        "feedback_loop": 3,
+        "sql_sufficiency": 0,
+        "ai_pressure": 2,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.5766569113888379,
+        "reasons": [
+          "target_below_minimum"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_101",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 1,
+        "target_quality": 3,
+        "pattern_complexity": 4,
+        "rule_solution": 2,
+        "generalization_need": 4,
+        "feedback_loop": 1,
+        "sql_sufficiency": 0,
+        "ai_pressure": 4,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.8113754250686708,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_102",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 3,
+        "target_quality": 1,
+        "pattern_complexity": 1,
+        "rule_solution": 0,
+        "generalization_need": 0,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.7444128328249585,
+        "reasons": [
+          "target_below_minimum"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_103",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 0,
+        "target_quality": 0,
+        "pattern_complexity": 0,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 1,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.016302503124843513,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_104",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 3,
+        "target_quality": 2,
+        "pattern_complexity": 2,
+        "rule_solution": 1,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 3,
+        "ai_pressure": 4,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.686976595596887,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_105",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 3,
+        "target_quality": 0,
+        "pattern_complexity": 2,
+        "rule_solution": 4,
+        "generalization_need": 3,
+        "feedback_loop": 4,
+        "sql_sufficiency": 3,
+        "ai_pressure": 3,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.06007805027917996,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_106",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 4,
+        "target_quality": 3,
+        "pattern_complexity": 4,
+        "rule_solution": 2,
+        "generalization_need": 1,
+        "feedback_loop": 0,
+        "sql_sufficiency": 2,
+        "ai_pressure": 1,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.8686878574162759,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_107",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 0,
+        "target_quality": 2,
+        "pattern_complexity": 1,
+        "rule_solution": 1,
+        "generalization_need": 0,
+        "feedback_loop": 1,
+        "sql_sufficiency": 0,
+        "ai_pressure": 2,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.1389752114162855,
+        "reasons": [
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_108",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 0,
+        "target_quality": 3,
+        "pattern_complexity": 4,
+        "rule_solution": 4,
+        "generalization_need": 4,
+        "feedback_loop": 4,
+        "sql_sufficiency": 4,
+        "ai_pressure": 3,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.2159720531139178,
+        "reasons": [
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_109",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 4,
+        "target_quality": 0,
+        "pattern_complexity": 4,
+        "rule_solution": 4,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.05794971889154333,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_110",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 0,
+        "target_quality": 1,
+        "pattern_complexity": 2,
+        "rule_solution": 4,
+        "generalization_need": 1,
+        "feedback_loop": 3,
+        "sql_sufficiency": 3,
+        "ai_pressure": 1,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.004871550844366206,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_111",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 1,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.782289518601034,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_112",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 3,
+        "target_quality": 4,
+        "pattern_complexity": 2,
+        "rule_solution": 4,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 3,
+        "ai_pressure": 3,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.22708219418291964,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_113",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 0,
+        "target_quality": 1,
+        "pattern_complexity": 4,
+        "rule_solution": 0,
+        "generalization_need": 0,
+        "feedback_loop": 1,
+        "sql_sufficiency": 0,
+        "ai_pressure": 1,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.579065485994155,
+        "reasons": [
+          "target_below_minimum"
+        ],
+        "warnings": [
+          "small_dataset",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_114",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 0,
+        "target_quality": 1,
+        "pattern_complexity": 4,
+        "rule_solution": 3,
+        "generalization_need": 0,
+        "feedback_loop": 3,
+        "sql_sufficiency": 2,
+        "ai_pressure": 0,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.18901856084999613,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_115",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 1,
+        "rule_solution": 4,
+        "generalization_need": 4,
+        "feedback_loop": 3,
+        "sql_sufficiency": 0,
+        "ai_pressure": 2,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9356934048986658,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_116",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 4,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 4,
+        "feedback_loop": 4,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9961398165257019,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_117",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 1,
+        "target_quality": 2,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.846882178613896,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_118",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 1,
+        "rule_solution": 1,
+        "generalization_need": 0,
+        "feedback_loop": 0,
+        "sql_sufficiency": 4,
+        "ai_pressure": 2,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.3693279878698014,
+        "reasons": [
+          "no_feedback",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_119",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 2,
+        "target_quality": 3,
+        "pattern_complexity": 2,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 4,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9980770409051846,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_120",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 0,
+        "rule_solution": 1,
+        "generalization_need": 0,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.5319416294447585,
+        "reasons": [
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_121",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 3,
+        "target_quality": 4,
+        "pattern_complexity": 2,
+        "rule_solution": 3,
+        "generalization_need": 1,
+        "feedback_loop": 1,
+        "sql_sufficiency": 3,
+        "ai_pressure": 4,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.4998835772632062,
+        "reasons": [
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_122",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 3,
+        "ai_pressure": 1,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.6825678876454535,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_123",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 4,
+        "target_quality": 2,
+        "pattern_complexity": 4,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 4,
+        "sql_sufficiency": 1,
+        "ai_pressure": 3,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9593415244827974,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_124",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 4,
+        "target_quality": 4,
+        "pattern_complexity": 1,
+        "rule_solution": 1,
+        "generalization_need": 4,
+        "feedback_loop": 1,
+        "sql_sufficiency": 4,
+        "ai_pressure": 4,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.8860771008680869,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_125",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 3,
+        "target_quality": 4,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 1,
+        "feedback_loop": 4,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9870129454032869,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_126",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 3,
+        "target_quality": 1,
+        "pattern_complexity": 4,
+        "rule_solution": 1,
+        "generalization_need": 4,
+        "feedback_loop": 1,
+        "sql_sufficiency": 2,
+        "ai_pressure": 1,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9385967911220215,
+        "reasons": [
+          "target_below_minimum"
+        ],
+        "warnings": [
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_127",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 0,
+        "feedback_loop": 1,
+        "sql_sufficiency": 2,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.288904650496951,
+        "reasons": [
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_128",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 0,
+        "target_quality": 2,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 0,
+        "feedback_loop": 3,
+        "sql_sufficiency": 0,
+        "ai_pressure": 1,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.232016347184687,
+        "reasons": [
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_129",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 4,
+        "target_quality": 1,
+        "pattern_complexity": 2,
+        "rule_solution": 0,
+        "generalization_need": 0,
+        "feedback_loop": 4,
+        "sql_sufficiency": 3,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.6734228213102199,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_130",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 2,
+        "rule_solution": 3,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.034750437172183256,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_131",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 0,
+        "rule_solution": 1,
+        "generalization_need": 1,
+        "feedback_loop": 0,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.4892490874335099,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_132",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 2,
+        "rule_solution": 0,
+        "generalization_need": 3,
+        "feedback_loop": 4,
+        "sql_sufficiency": 2,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.6330484555668867,
+        "reasons": [
+          "target_below_minimum"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_133",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 4,
+        "target_quality": 2,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 4,
+        "sql_sufficiency": 4,
+        "ai_pressure": 1,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9314329266069831,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_134",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 3,
+        "target_quality": 0,
+        "pattern_complexity": 4,
+        "rule_solution": 4,
+        "generalization_need": 2,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 1,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.6321422404356706,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient"
+        ],
+        "warnings": [
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_135",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 4,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 3,
+        "feedback_loop": 0,
+        "sql_sufficiency": 4,
+        "ai_pressure": 4,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.04060817868379389,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_136",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 4,
+        "target_quality": 4,
+        "pattern_complexity": 4,
+        "rule_solution": 1,
+        "generalization_need": 3,
+        "feedback_loop": 4,
+        "sql_sufficiency": 0,
+        "ai_pressure": 3,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9990727995566999,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_137",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 0,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 0,
+        "feedback_loop": 2,
+        "sql_sufficiency": 1,
+        "ai_pressure": 2,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.003706158062744075,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_138",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 4,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 3,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.37770570416909904,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_139",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 1,
+        "target_quality": 0,
+        "pattern_complexity": 0,
+        "rule_solution": 4,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 3,
+        "ai_pressure": 1,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.030131726434285133,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_140",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 1,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 1,
+        "sql_sufficiency": 2,
+        "ai_pressure": 1,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.19539905293455107,
+        "reasons": [
+          "target_below_minimum",
+          "shift_with_sparse_feedback",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_141",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 4,
+        "target_quality": 2,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9763945485937194,
+        "reasons": [
+          "no_feedback"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_142",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 1,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 2,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.8274048522299569,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_143",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 2,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9785352125762228,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_144",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 2,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 0,
+        "feedback_loop": 4,
+        "sql_sufficiency": 3,
+        "ai_pressure": 2,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.010279923367315242,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_145",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 0,
+        "target_quality": 0,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 1,
+        "feedback_loop": 4,
+        "sql_sufficiency": 1,
+        "ai_pressure": 3,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.012206817122317587,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_146",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 0,
+        "target_quality": 0,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 0,
+        "feedback_loop": 0,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.020056577863907514,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_147",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 1,
+        "target_quality": 1,
+        "pattern_complexity": 0,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 0,
+        "sql_sufficiency": 4,
+        "ai_pressure": 3,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.0038003794567422478,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_148",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 2,
+        "target_quality": 2,
+        "pattern_complexity": 0,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9456527191932113,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_149",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 2,
+        "target_quality": 2,
+        "pattern_complexity": 0,
+        "rule_solution": 1,
+        "generalization_need": 2,
+        "feedback_loop": 4,
+        "sql_sufficiency": 2,
+        "ai_pressure": 4,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.45072577517141177,
+        "reasons": [
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_150",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 0,
+        "target_quality": 2,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 2,
+        "feedback_loop": 3,
+        "sql_sufficiency": 3,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.17005500036823756,
+        "reasons": [
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_151",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 0,
+        "target_quality": 2,
+        "pattern_complexity": 4,
+        "rule_solution": 2,
+        "generalization_need": 1,
+        "feedback_loop": 0,
+        "sql_sufficiency": 2,
+        "ai_pressure": 3,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.11738087616509314,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_152",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 0,
+        "pattern_complexity": 0,
+        "rule_solution": 4,
+        "generalization_need": 3,
+        "feedback_loop": 1,
+        "sql_sufficiency": 2,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.03328667974826351,
+        "reasons": [
+          "target_below_minimum",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_153",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 1,
+        "target_quality": 2,
+        "pattern_complexity": 4,
+        "rule_solution": 1,
+        "generalization_need": 1,
+        "feedback_loop": 1,
+        "sql_sufficiency": 3,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.43084619674411573,
+        "reasons": [
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_154",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 1,
+        "target_quality": 2,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 0,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.039769419169766944,
+        "reasons": [
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_155",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 4,
+        "target_quality": 0,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 3,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 2,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.23342377423462515,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_156",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 4,
+        "target_quality": 3,
+        "pattern_complexity": 4,
+        "rule_solution": 1,
+        "generalization_need": 1,
+        "feedback_loop": 1,
+        "sql_sufficiency": 2,
+        "ai_pressure": 4,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "review_shift",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.703927293235216,
+        "reasons": [
+          "shift_with_sparse_feedback"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_157",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 0,
+        "target_quality": 2,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 3,
+        "ai_pressure": 2,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.5524732539418047,
+        "reasons": [
+          "no_feedback",
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_158",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 0,
+        "target_quality": 4,
+        "pattern_complexity": 3,
+        "rule_solution": 4,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 1,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.47111577945717237,
+        "reasons": [
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_159",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 4,
+        "target_quality": 4,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 4,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9766707092324926,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_160",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 2,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 1,
+        "feedback_loop": 3,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.4912079554019351,
+        "reasons": [
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_161",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 0,
+        "rule_solution": 1,
+        "generalization_need": 1,
+        "feedback_loop": 2,
+        "sql_sufficiency": 1,
+        "ai_pressure": 3,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.8436308324872311,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_162",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 0,
+        "feedback_loop": 2,
+        "sql_sufficiency": 3,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.12556542716072747,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_163",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 4,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 4,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.8668702836650909,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_164",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 0,
+        "target_quality": 0,
+        "pattern_complexity": 0,
+        "rule_solution": 2,
+        "generalization_need": 0,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 2,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.019798009574324905,
+        "reasons": [
+          "target_below_minimum",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_165",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 4,
+        "feedback_loop": 2,
+        "sql_sufficiency": 4,
+        "ai_pressure": 1,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.8700914763512541,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_166",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 3,
+        "target_quality": 1,
+        "pattern_complexity": 1,
+        "rule_solution": 2,
+        "generalization_need": 0,
+        "feedback_loop": 0,
+        "sql_sufficiency": 3,
+        "ai_pressure": 1,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.1745559472349255,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_167",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 0,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 1,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 2,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.18561099757638377,
+        "reasons": [
+          "target_below_minimum",
+          "shift_with_sparse_feedback",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_168",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 3,
+        "target_quality": 2,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 1,
+        "ai_pressure": 4,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.8670952768811739,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_169",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 3,
+        "rule_solution": 3,
+        "generalization_need": 1,
+        "feedback_loop": 0,
+        "sql_sufficiency": 4,
+        "ai_pressure": 4,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.01311372285159185,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_170",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 4,
+        "target_quality": 1,
+        "pattern_complexity": 0,
+        "rule_solution": 0,
+        "generalization_need": 1,
+        "feedback_loop": 4,
+        "sql_sufficiency": 3,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.5503724309262847,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_171",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 3,
+        "target_quality": 2,
+        "pattern_complexity": 4,
+        "rule_solution": 2,
+        "generalization_need": 0,
+        "feedback_loop": 0,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.6684202455472994,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_172",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 0,
+        "target_quality": 0,
+        "pattern_complexity": 3,
+        "rule_solution": 3,
+        "generalization_need": 3,
+        "feedback_loop": 1,
+        "sql_sufficiency": 2,
+        "ai_pressure": 4,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.0015095599453694502,
+        "reasons": [
+          "target_below_minimum",
+          "shift_with_sparse_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_173",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 1,
+        "target_quality": 2,
+        "pattern_complexity": 2,
+        "rule_solution": 4,
+        "generalization_need": 4,
+        "feedback_loop": 1,
+        "sql_sufficiency": 0,
+        "ai_pressure": 2,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.27615519665487426,
+        "reasons": [
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_174",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 4,
+        "target_quality": 2,
+        "pattern_complexity": 0,
+        "rule_solution": 2,
+        "generalization_need": 1,
+        "feedback_loop": 3,
+        "sql_sufficiency": 3,
+        "ai_pressure": 2,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.4026228312867446,
+        "reasons": [
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_175",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 2,
+        "target_quality": 4,
+        "pattern_complexity": 2,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 3,
+        "sql_sufficiency": 3,
+        "ai_pressure": 2,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9483603567284307,
+        "reasons": [
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_176",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 4,
+        "target_quality": 2,
+        "pattern_complexity": 3,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 1,
+        "sql_sufficiency": 4,
+        "ai_pressure": 4,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "review_shift",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.3208832892695534,
+        "reasons": [
+          "shift_with_sparse_feedback",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution",
+          "method_pressure",
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_177",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 3,
+        "target_quality": 1,
+        "pattern_complexity": 0,
+        "rule_solution": 3,
+        "generalization_need": 0,
+        "feedback_loop": 0,
+        "sql_sufficiency": 1,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.12002090997321012,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_178",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 3,
+        "target_quality": 4,
+        "pattern_complexity": 4,
+        "rule_solution": 1,
+        "generalization_need": 0,
+        "feedback_loop": 0,
+        "sql_sufficiency": 4,
+        "ai_pressure": 1,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.658683653765662,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_179",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 3,
+        "target_quality": 1,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 2,
+        "feedback_loop": 4,
+        "sql_sufficiency": 3,
+        "ai_pressure": 1,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.6960461528477226,
+        "reasons": [
+          "target_below_minimum",
+          "sql_sufficient"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_180",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 0,
+        "target_quality": 0,
+        "pattern_complexity": 2,
+        "rule_solution": 0,
+        "generalization_need": 1,
+        "feedback_loop": 0,
+        "sql_sufficiency": 4,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.012489314822440395,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_181",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 1,
+        "target_quality": 3,
+        "pattern_complexity": 0,
+        "rule_solution": 1,
+        "generalization_need": 2,
+        "feedback_loop": 0,
+        "sql_sufficiency": 4,
+        "ai_pressure": 4,
+        "distribution_stability": 1
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.03562783765582684,
+        "reasons": [
+          "no_feedback",
+          "shift_with_sparse_feedback",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_182",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 3,
+        "target_quality": 3,
+        "pattern_complexity": 1,
+        "rule_solution": 0,
+        "generalization_need": 2,
+        "feedback_loop": 1,
+        "sql_sufficiency": 1,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9609286954445885,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_183",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 1,
+        "target_quality": 3,
+        "pattern_complexity": 1,
+        "rule_solution": 4,
+        "generalization_need": 1,
+        "feedback_loop": 3,
+        "sql_sufficiency": 1,
+        "ai_pressure": 4,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.0932826688865832,
+        "reasons": [
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_184",
+      "input": {
+        "data_scale": 3,
+        "prediction_repetition": 2,
+        "target_quality": 4,
+        "pattern_complexity": 2,
+        "rule_solution": 0,
+        "generalization_need": 4,
+        "feedback_loop": 2,
+        "sql_sufficiency": 1,
+        "ai_pressure": 1,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9923636389487763,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_185",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 0,
+        "target_quality": 4,
+        "pattern_complexity": 3,
+        "rule_solution": 2,
+        "generalization_need": 3,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9197981766210837,
+        "reasons": [
+          "no_feedback"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_186",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 0,
+        "target_quality": 1,
+        "pattern_complexity": 2,
+        "rule_solution": 4,
+        "generalization_need": 3,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 4,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.0161600470365888,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_187",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 3,
+        "pattern_complexity": 0,
+        "rule_solution": 3,
+        "generalization_need": 4,
+        "feedback_loop": 4,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.913269079949813,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_188",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 2,
+        "target_quality": 4,
+        "pattern_complexity": 0,
+        "rule_solution": 0,
+        "generalization_need": 4,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "experiment_candidate",
+        "eligible_for_experiment": true,
+        "synthetic_score": 0.9332619673105914,
+        "reasons": [
+          "synthetic_score_supports_experiment"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_189",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 0,
+        "target_quality": 2,
+        "pattern_complexity": 1,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.17538682534953398,
+        "reasons": [
+          "no_feedback",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_190",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": 1,
+        "pattern_complexity": 4,
+        "rule_solution": 4,
+        "generalization_need": 3,
+        "feedback_loop": 1,
+        "sql_sufficiency": 3,
+        "ai_pressure": 2,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.08864193590564164,
+        "reasons": [
+          "target_below_minimum",
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "delayed_feedback"
+        ]
+      }
+    },
+    {
+      "case_id": "random_191",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 1,
+        "rule_solution": 4,
+        "generalization_need": 1,
+        "feedback_loop": 3,
+        "sql_sufficiency": 2,
+        "ai_pressure": 3,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.1111755149380019,
+        "reasons": [
+          "rules_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_192",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 1,
+        "target_quality": 4,
+        "pattern_complexity": 4,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 0,
+        "sql_sufficiency": 1,
+        "ai_pressure": 0,
+        "distribution_stability": 3
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "design_evaluation",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9695630612475634,
+        "reasons": [
+          "no_feedback"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_193",
+      "input": {
+        "data_scale": 0,
+        "prediction_repetition": 4,
+        "target_quality": 4,
+        "pattern_complexity": 0,
+        "rule_solution": 3,
+        "generalization_need": 1,
+        "feedback_loop": 3,
+        "sql_sufficiency": 2,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.5950919670431,
+        "reasons": [
+          "rules_sufficient"
+        ],
+        "warnings": [
+          "small_dataset"
+        ]
+      }
+    },
+    {
+      "case_id": "random_194",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 4,
+        "target_quality": 3,
+        "pattern_complexity": 2,
+        "rule_solution": 4,
+        "generalization_need": 2,
+        "feedback_loop": 3,
+        "sql_sufficiency": 4,
+        "ai_pressure": 4,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.43255705606369527,
+        "reasons": [
+          "rules_sufficient",
+          "sql_sufficient",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_195",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 4,
+        "target_quality": 0,
+        "pattern_complexity": 4,
+        "rule_solution": 2,
+        "generalization_need": 4,
+        "feedback_loop": 0,
+        "sql_sufficiency": 0,
+        "ai_pressure": 1,
+        "distribution_stability": 4
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.9851288320238222,
+        "reasons": [
+          "target_below_minimum",
+          "no_feedback"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_196",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 0,
+        "target_quality": 1,
+        "pattern_complexity": 4,
+        "rule_solution": 0,
+        "generalization_need": 4,
+        "feedback_loop": 2,
+        "sql_sufficiency": 1,
+        "ai_pressure": 1,
+        "distribution_stability": 2
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.875089037934285,
+        "reasons": [
+          "target_below_minimum"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case_id": "random_197",
+      "input": {
+        "data_scale": 4,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 0,
+        "rule_solution": 2,
+        "generalization_need": 4,
+        "feedback_loop": 3,
+        "sql_sufficiency": 0,
+        "ai_pressure": 3,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.24833355501128504,
+        "reasons": [
+          "target_below_minimum",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "unstable_distribution",
+          "method_pressure"
+        ]
+      }
+    },
+    {
+      "case_id": "random_198",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 2,
+        "target_quality": 0,
+        "pattern_complexity": 4,
+        "rule_solution": 1,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 0,
+        "ai_pressure": 0,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "clarify_target",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.4896068776146628,
+        "reasons": [
+          "target_below_minimum",
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    },
+    {
+      "case_id": "random_199",
+      "input": {
+        "data_scale": 1,
+        "prediction_repetition": 0,
+        "target_quality": 3,
+        "pattern_complexity": 3,
+        "rule_solution": 1,
+        "generalization_need": 2,
+        "feedback_loop": 4,
+        "sql_sufficiency": 2,
+        "ai_pressure": 1,
+        "distribution_stability": 0
+      },
+      "expected": {
+        "policy_version": "0.1.0",
+        "state": "baseline_first",
+        "eligible_for_experiment": false,
+        "synthetic_score": 0.5134902071228904,
+        "reasons": [
+          "synthetic_score_below_threshold"
+        ],
+        "warnings": [
+          "small_dataset",
+          "unstable_distribution"
+        ]
+      }
+    }
+  ],
+  "invalid_cases": [
+    {
+      "case_id": "missing",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 2
+      },
+      "expected_error": true
+    },
+    {
+      "case_id": "extra",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": 2,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 2,
+        "unknown": 1
+      },
+      "expected_error": true
+    },
+    {
+      "case_id": "null",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": null,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 2
+      },
+      "expected_error": true
+    },
+    {
+      "case_id": "string",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": "2",
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 2
+      },
+      "expected_error": true
+    },
+    {
+      "case_id": "boolean",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": true,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 2
+      },
+      "expected_error": true
+    },
+    {
+      "case_id": "fractional",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": 1.5,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 2
+      },
+      "expected_error": true
+    },
+    {
+      "case_id": "negative",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": -1,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 2
+      },
+      "expected_error": true
+    },
+    {
+      "case_id": "too_large",
+      "input": {
+        "data_scale": 2,
+        "prediction_repetition": 2,
+        "target_quality": 5,
+        "pattern_complexity": 2,
+        "rule_solution": 2,
+        "generalization_need": 2,
+        "feedback_loop": 2,
+        "sql_sufficiency": 2,
+        "ai_pressure": 2,
+        "distribution_stability": 2
+      },
+      "expected_error": true
+    }
+  ],
+  "provenance": {
+    "source_commit": "66845751f255903b302a4c04578e2df9490dbb76",
+    "model_sha256": "72d07ff0d3b2235cb60332d0481555e8fd7fa8a3a42b82706909b08e467da585",
+    "named_cases": 20,
+    "random_cases": 200,
+    "random_seed": 3731,
+    "random_input_generator": "numpy.random.default_rng(seed).integers(0, 5, (200, 10))",
+    "purpose": "Synthetic cross-language regression fixtures, not observed project outcomes."
+  }
+}

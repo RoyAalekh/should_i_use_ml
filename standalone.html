@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#f2f2ee" />
   <meta name="description" content="Answer ten questions and see whether machine learning is worth trying for your problem." />
   <meta property="og:title" content="Should I Use ML?" />
-  <meta property="og:description" content="Ten questions about your data and problem. One small model. A useful answer." />
+  <meta property="og:description" content="Ten questions about your data and problem. Check prerequisites and choose the next evaluation step." />
   <title>Should I Use ML?</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjMTExMTExIi8+CiAgPHJlY3QgeD0iMTQiIHk9IjE1IiB3aWR0aD0iMzYiIGhlaWdodD0iMiIgZmlsbD0iI2YyZjJlZSIvPgogIDxyZWN0IHg9IjE0IiB5PSIzMSIgd2lkdGg9IjI2IiBoZWlnaHQ9IjIiIGZpbGw9IiNmMmYyZWUiLz4KICA8cmVjdCB4PSIxNCIgeT0iNDciIHdpZHRoPSIzNiIgaGVpZ2h0PSIyIiBmaWxsPSIjZjJmMmVlIi8+CiAgPGNpcmNsZSBjeD0iNDgiIGN5PSIzMiIgcj0iNiIgZmlsbD0iI2RmNGIyNCIvPgo8L3N2Zz4=" type="image/svg+xml" />
   <style>
 :root {
   --bg: #f2f2ee;
@@ -133,7 +133,7 @@ dialog p { max-width: 610px; }
   .intro h1, .intro-copy, .intro-note { grid-column: 1; }
   .question { grid-template-columns: 1fr; gap: 24px; }
   .question legend b { margin-top: 12px; }
-  .choices { grid-column: 1; grid-row: auto; overflow-x: auto; }
+  .choices { grid-column: 1; grid-row: auto; grid-template-columns: repeat(5, minmax(140px, 1fr)); overflow-x: auto; }
   .choices label { min-width: 140px; }
   .score-block, .verdict-block, .summary-line { grid-template-columns: 1fr; gap: 24px; }
   .probability { margin-bottom: 14px; }
@@ -158,11 +158,37 @@ dialog p { max-width: 610px; }
   html { scroll-behavior: auto; }
   .meter-fill { transition: none; }
 }
+
+/* The decision leads; the synthetic diagnostic is secondary. */
+.example-controls { padding: 0 0 32px; }
+.example-controls > p { max-width: 760px; color: var(--muted); }
+.example-controls button { margin: 0 8px 10px 0; }
+.form-error { border: 1px solid var(--accent); padding: 18px; color: #8b2e15; background: #fff7f2; }
+.policy-meta { color: var(--muted); font-size: 12px; margin: 18px 0; }
+.result .verdict-block { margin-top: 30px; }
+.summary-line p { margin: 0; }
+.decision-reasons, .decision-warnings { max-width: 850px; margin-top: 30px; }
+.decision-reasons h3, .decision-warnings h3 { font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; }
+.decision-reasons li, .decision-warnings li { margin: 12px 0; }
+.decision-warnings { color: #474742; }
+.next-step { margin-top: 35px; }
+.next-step p { max-width: 850px; margin: 8px 0 0; font-size: 18px; }
+.diagnostic { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 22px; }
+.diagnostic > summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+.diagnostic > p { max-width: 860px; font-size: 14px; color: var(--muted); }
+.diagnostic .score-block { margin-top: 28px; }
+.diagnostic .probability { font-size: clamp(36px, 6vw, 64px); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.diagnostic .evidence-grid { margin-top: 32px; }
+.diagnostic .math { margin-top: 30px; }
+@media (max-width: 620px) {
+  .example-controls button { display: block; width: 100%; margin-right: 0; }
+}
+
 </style>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="./">Should I use ML?</a>
+    <a class="brand" href="#quizSection">Should I use ML?</a>
     <nav aria-label="Site links">
       <button class="plain-button" id="aboutBtn" type="button">how it works</button>
       <a href="https://github.com/RoyAalekh/should_i_use_ml">source</a>
@@ -173,41 +199,48 @@ dialog p { max-width: 610px; }
     <section class="intro" id="quizSection">
       <div class="intro-code">10 QUESTIONS</div>
       <h1>Do you actually need machine learning?</h1>
-      <p class="intro-copy">Answer ten questions about your data and the problem. A small model estimates whether ML is worth trying.</p>
-      <p class="intro-note">It is not always yes. That is the point.</p>
+      <p class="intro-copy">Answer ten questions about your data and the problem. Check prerequisites and choose a next step for a supervised prediction problem.</p>
+      <p class="intro-note">This questionnaire supports offline evaluation planning. It does not predict project success or approve deployment.</p>
     </section>
 
-    <form id="mlForm" class="form" autocomplete="off">
+    <section class="example-controls" aria-label="Illustrative examples">
+      <p>Try an example, or answer the questions for your own project.</p>
+      <button class="secondary" id="counterexampleBtn" type="button">Load undefined-target example</button>
+      <button class="secondary" id="candidateBtn" type="button">Load experiment example</button>
+      <p id="exampleLabel" class="tiny" aria-live="polite"></p>
+    </section>
+    <p id="formError" class="form-error hidden" role="alert" tabindex="-1"></p>
+    <form id="mlForm" class="form" autocomplete="off" novalidate>
       <fieldset class="question" data-feature="data_scale">
         <legend><span>01</span><b>How much historical data do you have?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="data_scale" value="0"><span><b>&lt; 100 rows</b><small>that is a notebook, not a dataset</small></span></label>
+          <label><input type="radio" name="data_scale" value="0"><span><b>&lt; 100 rows</b><small>check signal and effective sample size</small></span></label>
           <label><input type="radio" name="data_scale" value="1"><span><b>100 to 1k</b><small>could still be enough for something simple</small></span></label>
-          <label><input type="radio" name="data_scale" value="2" checked><span><b>1k to 100k</b><small>now we have something to work with</small></span></label>
+          <label><input type="radio" name="data_scale" value="2"><span><b>1k to 100k</b><small>now we have something to work with</small></span></label>
           <label><input type="radio" name="data_scale" value="3"><span><b>100k to 1m</b><small>plenty, if it is useful data</small></span></label>
-          <label><input type="radio" name="data_scale" value="4"><span><b>1m+</b><small>please do not call it big data</small></span></label>
+          <label><input type="radio" name="data_scale" value="4"><span><b>1m+</b><small>quality and relevance still matter</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="prediction_repetition">
         <legend><span>02</span><b>How often will you make this decision?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="prediction_repetition" value="0"><span><b>Once</b><small>you may just need a person</small></span></label>
-          <label><input type="radio" name="prediction_repetition" value="1"><span><b>Monthly</b><small>not much repetition</small></span></label>
-          <label><input type="radio" name="prediction_repetition" value="2" checked><span><b>Daily</b><small>automation starts to matter</small></span></label>
-          <label><input type="radio" name="prediction_repetition" value="3"><span><b>Hourly</b><small>humans will get bored</small></span></label>
-          <label><input type="radio" name="prediction_repetition" value="4"><span><b>Constantly</b><small>yes, a machine may have a job here</small></span></label>
+          <label><input type="radio" name="prediction_repetition" value="0"><span><b>Once</b><small>value may still be high</small></span></label>
+          <label><input type="radio" name="prediction_repetition" value="1"><span><b>Monthly</b><small>cost per decision still matters</small></span></label>
+          <label><input type="radio" name="prediction_repetition" value="2"><span><b>Daily</b><small>automation starts to matter</small></span></label>
+          <label><input type="radio" name="prediction_repetition" value="3"><span><b>Hourly</b><small>frequent decisions</small></span></label>
+          <label><input type="radio" name="prediction_repetition" value="4"><span><b>Constantly</b><small>many repeated decisions</small></span></label>
         </div>
       </fieldset>
 
       <fieldset class="question" data-feature="target_quality">
         <legend><span>03</span><b>Can you clearly measure the thing you want to predict?</b></legend>
         <div class="choices">
-          <label><input type="radio" name="target_quality" value="0"><span><b>No</b><small>this is a problem</small></span></label>
+          <label><input type="radio" name="target_quality" value="0"><span><b>No</b><small>define an observable target first</small></span></label>
           <label><input type="radio" name="target_quality" value="1"><span><b>Not really</b><small>people define it differently</small></span></label>
-          <label><input type="radio" name="target_quality" value="2" checked><span><b>Mostly</b><small>some messy cases</small></span></label>
+          <label><input type="radio" name="target_quality" value="2"><span><b>Mostly</b><small>some messy cases</small></span></label>
           <label><input type="radio" name="target_quality" value="3"><span><b>Yes</b><small>clear enough to evaluate</small></span></label>
-          <label><input type="radio" name="target_quality" value="4"><span><b>Very clearly</b><small>rare and beautiful</small></span></label>
+          <label><input type="radio" name="target_quality" value="4"><span><b>Very clearly</b><small>document the label definition</small></span></label>
         </div>
       </fieldset>
 
@@ -215,10 +248,10 @@ dialog p { max-width: 610px; }
         <legend><span>04</span><b>How complicated is the relationship between inputs and outcome?</b></legend>
         <div class="choices">
           <label><input type="radio" name="pattern_complexity" value="0"><span><b>Basically one rule</b><small>if x &gt; 7, do the thing</small></span></label>
-          <label><input type="radio" name="pattern_complexity" value="1"><span><b>Mostly simple</b><small>a basic regression may be enough</small></span></label>
-          <label><input type="radio" name="pattern_complexity" value="2" checked><span><b>Mixed</b><small>a few things interact</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="1"><span><b>Mostly simple</b><small>compare a simple model or rule</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="2"><span><b>Mixed</b><small>a few things interact</small></span></label>
           <label><input type="radio" name="pattern_complexity" value="3"><span><b>Messy</b><small>many things interact</small></span></label>
-          <label><input type="radio" name="pattern_complexity" value="4"><span><b>Very messy</b><small>good luck to all involved</small></span></label>
+          <label><input type="radio" name="pattern_complexity" value="4"><span><b>Very messy</b><small>check whether useful signal exists</small></span></label>
         </div>
       </fieldset>
 
@@ -227,9 +260,9 @@ dialog p { max-width: 610px; }
         <div class="choices">
           <label><input type="radio" name="rule_solution" value="0"><span><b>Almost none</b><small>rules are not helping much</small></span></label>
           <label><input type="radio" name="rule_solution" value="1"><span><b>About 25%</b><small>still a lot left</small></span></label>
-          <label><input type="radio" name="rule_solution" value="2" checked><span><b>About 50%</b><small>worth comparing</small></span></label>
+          <label><input type="radio" name="rule_solution" value="2"><span><b>About 50%</b><small>worth comparing</small></span></label>
           <label><input type="radio" name="rule_solution" value="3"><span><b>About 80%</b><small>do not ignore the boring solution</small></span></label>
-          <label><input type="radio" name="rule_solution" value="4"><span><b>Almost all of it</b><small>close sklearn for a minute</small></span></label>
+          <label><input type="radio" name="rule_solution" value="4"><span><b>Almost all of it</b><small>measure the baseline first</small></span></label>
         </div>
       </fieldset>
 
@@ -238,7 +271,7 @@ dialog p { max-width: 610px; }
         <div class="choices">
           <label><input type="radio" name="generalization_need" value="0"><span><b>No</b><small>a lookup may be enough</small></span></label>
           <label><input type="radio" name="generalization_need" value="1"><span><b>Rarely</b><small>mostly known cases</small></span></label>
-          <label><input type="radio" name="generalization_need" value="2" checked><span><b>Sometimes</b><small>could go either way</small></span></label>
+          <label><input type="radio" name="generalization_need" value="2"><span><b>Sometimes</b><small>could go either way</small></span></label>
           <label><input type="radio" name="generalization_need" value="3"><span><b>Usually</b><small>this starts to look like prediction</small></span></label>
           <label><input type="radio" name="generalization_need" value="4"><span><b>Yes, constantly</b><small>new cases all day</small></span></label>
         </div>
@@ -248,8 +281,8 @@ dialog p { max-width: 610px; }
         <legend><span>07</span><b>Will you see what happened after the prediction?</b></legend>
         <div class="choices">
           <label><input type="radio" name="feedback_loop" value="0"><span><b>Never</b><small>then you will not know when it goes bad</small></span></label>
-          <label><input type="radio" name="feedback_loop" value="1"><span><b>Maybe yearly</b><small>barely a feedback loop</small></span></label>
-          <label><input type="radio" name="feedback_loop" value="2" checked><span><b>Sometimes</b><small>better than nothing</small></span></label>
+          <label><input type="radio" name="feedback_loop" value="1"><span><b>Maybe yearly</b><small>plan for delayed outcomes</small></span></label>
+          <label><input type="radio" name="feedback_loop" value="2"><span><b>Sometimes</b><small>better than nothing</small></span></label>
           <label><input type="radio" name="feedback_loop" value="3"><span><b>Regularly</b><small>good</small></span></label>
           <label><input type="radio" name="feedback_loop" value="4"><span><b>Continuously</b><small>very good</small></span></label>
         </div>
@@ -260,9 +293,9 @@ dialog p { max-width: 610px; }
         <div class="choices">
           <label><input type="radio" name="sql_sufficiency" value="0"><span><b>No</b><small>fair enough</small></span></label>
           <label><input type="radio" name="sql_sufficiency" value="1"><span><b>Probably not</b><small>prediction may add something</small></span></label>
-          <label><input type="radio" name="sql_sufficiency" value="2" checked><span><b>Maybe</b><small>try it before building a model zoo</small></span></label>
-          <label><input type="radio" name="sql_sufficiency" value="3"><span><b>Probably</b><small>SQL is standing right there</small></span></label>
-          <label><input type="radio" name="sql_sufficiency" value="4"><span><b>Yes</b><small>you already know the answer</small></span></label>
+          <label><input type="radio" name="sql_sufficiency" value="2"><span><b>Maybe</b><small>test the simplest credible solution</small></span></label>
+          <label><input type="radio" name="sql_sufficiency" value="3"><span><b>Probably</b><small>verify its remaining limitations</small></span></label>
+          <label><input type="radio" name="sql_sufficiency" value="4"><span><b>Yes</b><small>measure this baseline first</small></span></label>
         </div>
       </fieldset>
 
@@ -271,7 +304,7 @@ dialog p { max-width: 610px; }
         <div class="choices">
           <label><input type="radio" name="ai_pressure" value="0"><span><b>No</b><small>healthy</small></span></label>
           <label><input type="radio" name="ai_pressure" value="1"><span><b>A little</b><small>someone mentioned it once</small></span></label>
-          <label><input type="radio" name="ai_pressure" value="2" checked><span><b>Somewhat</b><small>it has appeared in slides</small></span></label>
+          <label><input type="radio" name="ai_pressure" value="2"><span><b>Somewhat</b><small>it has appeared in slides</small></span></label>
           <label><input type="radio" name="ai_pressure" value="3"><span><b>Yes</b><small>the solution arrived first</small></span></label>
           <label><input type="radio" name="ai_pressure" value="4"><span><b>Very much</b><small>it is already in the OKRs</small></span></label>
         </div>
@@ -282,14 +315,14 @@ dialog p { max-width: 610px; }
         <div class="choices">
           <label><input type="radio" name="distribution_stability" value="0"><span><b>No</b><small>everything changes all the time</small></span></label>
           <label><input type="radio" name="distribution_stability" value="1"><span><b>Not much</b><small>expect trouble</small></span></label>
-          <label><input type="radio" name="distribution_stability" value="2" checked><span><b>Somewhat</b><small>monitor it</small></span></label>
+          <label><input type="radio" name="distribution_stability" value="2"><span><b>Somewhat</b><small>monitor it</small></span></label>
           <label><input type="radio" name="distribution_stability" value="3"><span><b>Mostly</b><small>good enough to test</small></span></label>
           <label><input type="radio" name="distribution_stability" value="4"><span><b>Very stable</b><small>nice problem to have</small></span></label>
         </div>
       </fieldset>
 
       <div class="submit-row">
-        <div><div class="submit-label">DONE?</div><p>Your answers stay in this browser.</p></div>
+        <div><div class="submit-label">DONE?</div><p>All ten answers are required. Shared result links include your answers.</p></div>
         <button id="submitBtn" class="primary" type="submit">Check</button>
       </div>
     </form>
@@ -300,31 +333,31 @@ dialog p { max-width: 610px; }
         <button class="plain-button" id="editBtn" type="button">change answers</button>
       </div>
 
-      <div class="score-block">
-        <div class="probability" id="probability">0%</div>
-        <div class="prob-copy">
-          <div class="prob-label">chance ML is worth trying</div>
-          <div class="meter" aria-hidden="true"><div class="meter-fill" id="meterFill"></div><div class="meter-mark"></div></div>
-        </div>
-      </div>
-
       <div class="verdict-block"><h2 id="verdictTitle">Result</h2><p id="verdictCopy"></p></div>
-
-      <div class="summary-line"><span>What this looks like</span><div><strong id="summary"></strong><p id="sentence"></p></div></div>
-
-      <div class="evidence-grid">
-        <section><h3>Why ML may help</h3><div id="forEvidence" class="evidence-list"></div></section>
-        <section><h3>Why it may not</h3><div id="againstEvidence" class="evidence-list"></div></section>
-      </div>
-
-      <div class="next-step" id="nextStep"></div>
-
+      <p class="policy-meta" id="policyVersion"></p>
+      <div class="summary-line"><span>Primary reason</span><p id="primaryReason"></p></div>
+      <section class="decision-reasons"><h3>Decision reasons</h3><ul id="reasonList"></ul></section>
+      <section class="decision-warnings"><h3>Additional considerations</h3><ul id="warningList"></ul></section>
+      <div class="next-step"><strong>Next step</strong><p id="nextStep"></p></div>
       <div class="actions">
         <button class="primary small" id="shareBtn" type="button">Copy result</button>
         <button class="secondary" id="cardBtn" type="button">Save image</button>
       </div>
 
-      <details class="math"><summary>Show the maths</summary><p>The model is logistic regression. Each answer moves the score up or down. The bars above show the strongest effects relative to the middle answer.</p><pre id="equation"></pre></details>
+      <details class="diagnostic">
+        <summary id="diagnosticSummary">Inspect the synthetic model score and its contributions</summary>
+        <p>The original logistic regression remains available for inspection. It learned labels created by a hand-written synthetic rubric. Its score is not a calibrated probability that a real project will benefit from ML.</p>
+        <div class="score-block">
+          <div class="probability" id="probability">-</div>
+          <div class="prob-copy"><div class="prob-label">Synthetic diagnostic score on a 0 to 1 scale</div><div class="meter" aria-hidden="true"><div class="meter-fill" id="meterFill"></div></div></div>
+        </div>
+        <p class="tiny">The policy decision above takes precedence over this score. The score is never a deployment recommendation.</p>
+        <div class="evidence-grid">
+          <section><h3>Raised synthetic score</h3><div id="forEvidence" class="evidence-list"></div></section>
+          <section><h3>Lowered synthetic score</h3><div id="againstEvidence" class="evidence-list"></div></section>
+        </div>
+        <details class="math"><summary>Inspect the equation</summary><p>Contributions are changes in model log-odds relative to all answers being 2. They explain the fitted score, not causal effects and not the policy decision.</p><pre id="equation"></pre></details>
+      </details>
     </section>
   </main>
 
@@ -332,10 +365,11 @@ dialog p { max-width: 610px; }
 
   <dialog id="aboutDialog">
     <div class="dialog-head"><div class="section-code">HOW IT WORKS</div><button class="dialog-close" id="closeDialog" aria-label="Close">close</button></div>
-    <h2>A small model about whether you need a model.</h2>
-    <p>It uses logistic regression with ten inputs from the questions on this page. Everything runs in your browser.</p>
-    <p>The first version was trained on 9,000 made-up project examples. The training rules are in the repository. So treat the number as a playful estimate, not a fact.</p>
-    <p>The useful part is the breakdown of what pushed the result up or down.</p>
+    <h2>Prerequisites before a score.</h2>
+    <p>This tool supports supervised prediction planning. Clustering, exploration and other unsupervised tasks need a different assessment of objectives and evaluation.</p>
+    <p>Policy 0.1.0 first asks for a shared target, an evaluation plan, and a response to changing data with sparse feedback. It then checks simpler solutions. Passing these checks may support a controlled offline experiment; it never approves deployment.</p>
+    <p>The original logistic regression was trained on 9,000 synthetic scenarios and tested on 3,000 more from the same generator. The published metrics below measure agreement with those synthetic labels. They provide no direct evidence of real-project benefit, calibration or business value.</p>
+    <p>The policy thresholds are explicit design assumptions: target quality at least 2; feedback required; review low stability with sparse feedback; baseline first when rules or SQL reach 3; otherwise consider an experiment when the synthetic score reaches 0.55. These choices need stakeholder review and external evaluation.</p>
     <div class="metrics" id="metrics"></div>
   </dialog>
 
@@ -385,225 +419,432 @@ window.SHOULD_I_USE_ML_MODEL = {
 };
 </script>
   <script>
+/* Auditable policy for supervised-prediction experiment triage.
+ * The original model is a synthetic diagnostic, not a probability of project success.
+ * Policy thresholds are design assumptions, not empirically validated cutoffs.
+ */
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.ML_DECISION = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const FEATURES = Object.freeze([
+    'data_scale', 'prediction_repetition', 'target_quality', 'pattern_complexity',
+    'rule_solution', 'generalization_need', 'feedback_loop', 'sql_sufficiency',
+    'ai_pressure', 'distribution_stability'
+  ]);
+  const POLICY_VERSION = '0.1.0';
+  const DEFAULT_POLICY = Object.freeze({
+    min_target_quality: 2,
+    min_score: 0.55,
+    baseline_cutoff: 3,
+    require_feedback: true,
+    review_shift: true
+  });
+
+  function validateValues(values) {
+    if (!values || typeof values !== 'object' || Array.isArray(values)) {
+      throw new TypeError('Answers must be an object containing all ten fields.');
+    }
+    const keys = Object.keys(values);
+    const missing = FEATURES.filter(name => !Object.prototype.hasOwnProperty.call(values, name));
+    const extra = keys.filter(name => !FEATURES.includes(name));
+    if (missing.length || extra.length) {
+      throw new TypeError('Answer all ten questions; unexpected fields are not accepted.' +
+        (missing.length ? ' Missing: ' + missing.join(', ') + '.' : '') +
+        (extra.length ? ' Unexpected: ' + extra.join(', ') + '.' : ''));
+    }
+    for (const name of FEATURES) {
+      const value = values[name];
+      if (typeof value !== 'number' || !Number.isFinite(value) || !Number.isInteger(value) || value < 0 || value > 4) {
+        throw new TypeError(name + ' must be an integer answer from 0 to 4.');
+      }
+    }
+    return values;
+  }
+
+  function validatePolicy(overrides) {
+    if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) {
+      throw new TypeError('Policy configuration must be an object.');
+    }
+    for (const key of Object.keys(overrides)) {
+      if (!Object.prototype.hasOwnProperty.call(DEFAULT_POLICY, key)) throw new TypeError('Unknown policy setting: ' + key);
+    }
+    const policy = Object.assign({}, DEFAULT_POLICY, overrides);
+    for (const key of ['min_target_quality', 'baseline_cutoff']) {
+      if (!Number.isInteger(policy[key]) || policy[key] < 0 || policy[key] > 4) throw new TypeError('Invalid policy setting: ' + key);
+    }
+    if (typeof policy.min_score !== 'number' || !Number.isFinite(policy.min_score) || policy.min_score <= 0 || policy.min_score >= 1) {
+      throw new TypeError('min_score must be finite and strictly between 0 and 1.');
+    }
+    for (const key of ['require_feedback', 'review_shift']) {
+      if (typeof policy[key] !== 'boolean') throw new TypeError('Invalid policy setting: ' + key);
+    }
+    return policy;
+  }
+
+  function validateModel(model) {
+    if (!model || !Array.isArray(model.features) || model.features.length !== FEATURES.length ||
+        model.features.some((name, i) => name !== FEATURES[i]) || !Number.isFinite(model.intercept)) {
+      throw new TypeError('Model does not match the ten-question schema.');
+    }
+    for (const name of FEATURES) {
+      if (!model.coefficients || !Number.isFinite(model.coefficients[name])) throw new TypeError('Missing or invalid model coefficient: ' + name);
+    }
+  }
+
+  function rawScore(values, model) {
+    validateValues(values);
+    validateModel(model);
+    return FEATURES.reduce((z, name) => z + model.coefficients[name] * values[name], model.intercept);
+  }
+
+  function syntheticScore(values, model) {
+    const z = rawScore(values, model);
+    return z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z));
+  }
+
+  function evaluate(values, model, overrides = {}) {
+    validateValues(values);
+    const policy = validatePolicy(overrides);
+    const score = syntheticScore(values, model);
+    const reasons = [];
+    const warnings = [];
+    if (values.target_quality < policy.min_target_quality) reasons.push('target_below_minimum');
+    if (policy.require_feedback && values.feedback_loop === 0) reasons.push('no_feedback');
+    if (policy.review_shift && values.distribution_stability <= 1 && values.feedback_loop <= 1) reasons.push('shift_with_sparse_feedback');
+    if (values.rule_solution >= policy.baseline_cutoff) reasons.push('rules_sufficient');
+    if (values.sql_sufficiency >= policy.baseline_cutoff) reasons.push('sql_sufficient');
+    if (score < policy.min_score) reasons.push('synthetic_score_below_threshold');
+
+    let state;
+    if (reasons.includes('target_below_minimum')) state = 'clarify_target';
+    else if (reasons.includes('no_feedback')) state = 'design_evaluation';
+    else if (reasons.includes('shift_with_sparse_feedback')) state = 'review_shift';
+    else if (reasons.includes('rules_sufficient') || reasons.includes('sql_sufficient') || reasons.includes('synthetic_score_below_threshold')) state = 'baseline_first';
+    else state = 'experiment_candidate';
+
+    if (!reasons.length) reasons.push('synthetic_score_supports_experiment');
+    if (values.data_scale <= 1) warnings.push('small_dataset');
+    if (values.distribution_stability <= 1) warnings.push('unstable_distribution');
+    if (values.ai_pressure >= 3) warnings.push('method_pressure');
+    if (values.feedback_loop === 1) warnings.push('delayed_feedback');
+    return {
+      policy_version: POLICY_VERSION,
+      state,
+      eligible_for_experiment: state === 'experiment_candidate',
+      synthetic_score: score,
+      reasons,
+      warnings
+    };
+  }
+
+  return Object.freeze({FEATURES, POLICY_VERSION, DEFAULT_POLICY, validateValues, rawScore, syntheticScore, evaluate});
+});
+
+</script>
+  <script>
 (() => {
   'use strict';
   const MODEL = window.SHOULD_I_USE_ML_MODEL;
-  if (!MODEL) throw new Error('Model file is missing.');
+  const ENGINE = window.ML_DECISION;
+  if (!MODEL || !ENGINE) throw new Error('The model or decision policy is missing.');
 
-  const FEATURES = {
-    data_scale: { label: 'Amount of data', positive: 'You have enough past examples to learn from', negative: 'There may not be enough data to learn much' },
-    prediction_repetition: { label: 'How often it runs', positive: 'The decision happens often enough for automation to matter', negative: 'This decision does not happen very often' },
-    target_quality: { label: 'Target quality', positive: 'The outcome is clear enough to measure', negative: 'The thing you want to predict is not clearly defined' },
-    pattern_complexity: { label: 'Problem complexity', positive: 'Simple rules may miss useful patterns', negative: 'A simple rule may already describe the problem' },
-    rule_solution: { label: 'Simple rules', positive: 'Rules leave a lot of the problem unsolved', negative: 'Simple rules already solve most of it' },
-    generalization_need: { label: 'New cases', positive: 'The system must handle cases it has never seen', negative: 'A lookup or fixed rule may be enough' },
-    feedback_loop: { label: 'Feedback', positive: 'You will see outcomes and can check the model later', negative: 'You may not know when the model gets worse' },
-    sql_sufficiency: { label: 'Simple analysis', positive: 'SQL or a dashboard will not solve the main problem', negative: 'SQL, a dashboard, or a calculation may already solve it' },
-    ai_pressure: { label: 'Pressure to use ML', positive: 'The problem seems to come before the method', negative: 'ML may have been chosen before the problem was clear' },
-    distribution_stability: { label: 'Future data', positive: 'Future data may look enough like the past to learn from it', negative: 'The world may change faster than the model can keep up' },
+  const LABELS = {
+    data_scale: 'Amount of data', prediction_repetition: 'Decision frequency',
+    target_quality: 'Target clarity', pattern_complexity: 'Pattern complexity',
+    rule_solution: 'Simple rules', generalization_need: 'New cases',
+    feedback_loop: 'Outcome feedback', sql_sufficiency: 'Simple analysis',
+    ai_pressure: 'Pressure to use ML', distribution_stability: 'Future data'
+  };
+  const REASON_COPY = {
+    target_below_minimum: 'The target is undefined or people define it differently. Agree on an observable outcome and an evaluation objective.',
+    no_feedback: 'No future outcomes are expected. Design a way to evaluate the model or an alternative source of evidence before recommending an experiment.',
+    shift_with_sparse_feedback: 'Future data may change while feedback arrives slowly. Define a time-based evaluation and a plan for delayed outcomes.',
+    rules_sufficient: 'Simple rules reportedly solve most of the task. Measure their remaining errors and costs first.',
+    sql_sufficient: 'SQL, a dashboard, or a calculation may already solve the task. Establish that baseline before adding a model.',
+    synthetic_score_below_threshold: 'The synthetic model score is below this policy’s experiment threshold. Start with a baseline; this is a policy choice, not evidence that ML cannot help.',
+    synthetic_score_supports_experiment: 'The prerequisite checks pass and the synthetic score reaches this policy’s experiment threshold. Test incremental value against a baseline.'
+  };
+  const WARNING_COPY = {
+    small_dataset: 'Small dataset: useful signal may still exist. Check effective sample size, label quality and uncertainty; row count alone does not decide suitability.',
+    unstable_distribution: 'Changing data: evaluate on later periods or realistic shifts, and define how you will detect degradation.',
+    method_pressure: 'Method pressure: agree on the decision, baseline and acceptance criteria before choosing an algorithm.',
+    delayed_feedback: 'Delayed outcomes: use an appropriate outcome horizon and avoid treating unresolved cases as negative labels.'
+  };
+  const STATE_COPY = {
+    clarify_target: {
+      status: 'DEFINE THE TARGET', title: 'Clarify what you want to predict.',
+      copy: 'The target needs a shared definition before this questionnaire can recommend a supervised ML experiment.',
+      next: 'Write the prediction unit, observable outcome, time horizon and success metric. Resolve disagreements about the label, then reassess.'
+    },
+    design_evaluation: {
+      status: 'PLAN EVALUATION', title: 'Make the outcome measurable.',
+      copy: 'This policy pauses an experiment recommendation until there is a credible way to assess the model and its later behavior.',
+      next: 'Identify how you will obtain outcomes, independently reviewed labels or other evaluation evidence. Decide what monitoring and review will be possible.'
+    },
+    review_shift: {
+      status: 'REVIEW CHANGING DATA', title: 'Plan for change and delayed evidence.',
+      copy: 'Changing data and sparse feedback need an explicit validation plan. A high synthetic score cannot supply that plan.',
+      next: 'Use time-based validation, specify the outcome delay, and define stress tests, review triggers and fallback behavior.'
+    },
+    baseline_first: {
+      status: 'MEASURE A BASELINE', title: 'Start with the simplest credible solution.',
+      copy: 'Measure the rule, query, calculation or other baseline first. A model is worth comparing when a meaningful gap remains.',
+      next: 'Measure baseline errors, workload and decision costs. Set a useful improvement threshold before testing ML.'
+    },
+    experiment_candidate: {
+      status: 'OFFLINE EXPERIMENT', title: 'A controlled comparison is reasonable.',
+      copy: 'The policy checks pass. Run an offline experiment against a clear baseline and measure its incremental value before making any deployment decision.',
+      next: 'Predefine the split, baseline, metric, error costs and acceptance criteria. Compare a simple model with the baseline and report uncertainty.'
+    }
   };
 
-  const $ = (s) => document.querySelector(s);
+  const $ = selector => document.querySelector(selector);
   const form = $('#mlForm');
   const resultSection = $('#resultSection');
   const quizSection = $('#quizSection');
-  const sigmoid = (x) => 1 / (1 + Math.exp(-x));
+  const formError = $('#formError');
 
-  function getValues() {
-    return Object.fromEntries(MODEL.features.map(name => {
-      const el = form.querySelector(`input[name="${name}"]:checked`);
-      return [name, Number(el ? el.value : 2)];
-    }));
+  function valuesFromForm() {
+    const values = {};
+    for (const name of ENGINE.FEATURES) {
+      const input = form.querySelector('input[name="' + name + '"]:checked');
+      if (input) values[name] = Number(input.value);
+    }
+    return values;
   }
 
-  function rawScore(values) {
-    return MODEL.features.reduce((z, name) => z + MODEL.coefficients[name] * values[name], MODEL.intercept);
+  function setValues(values) {
+    for (const name of ENGINE.FEATURES) {
+      const input = form.querySelector('input[name="' + name + '"][value="' + values[name] + '"]');
+      if (input) input.checked = true;
+    }
   }
 
-  function probability(values) { return sigmoid(rawScore(values)); }
-
-  function contributions(values) {
-    return MODEL.features.map(name => {
-      const coeff = MODEL.coefficients[name];
-      const centered = coeff * (values[name] - 2);
-      return { name, value: values[name], centered, meta: FEATURES[name] };
-    });
+  function clearResult(message) {
+    window.__lastDecision = null;
+    resultSection.classList.add('hidden');
+    formError.textContent = message;
+    formError.classList.toggle('hidden', !message);
   }
 
-  function pickSummary(p, v) {
-    if (v.ai_pressure >= 3 && (v.rule_solution >= 3 || v.sql_sufficiency >= 3)) {
-      return ['The method came first', 'Someone seems to want ML more than the problem needs it.'];
+  function appendList(selector, items, fallback) {
+    const list = $(selector);
+    list.replaceChildren();
+    if (!items.length) {
+      const item = document.createElement('li');
+      item.textContent = fallback;
+      list.appendChild(item);
+      return;
     }
-    if (v.data_scale <= 1 && v.pattern_complexity >= 3) {
-      return ['Small data, big problem', 'The problem is complex, but the dataset is tiny. That is a rough combination.'];
+    for (const text of items) {
+      const item = document.createElement('li');
+      item.textContent = text;
+      list.appendChild(item);
     }
-    if (v.rule_solution >= 3 && v.sql_sufficiency >= 3) {
-      return ['Probably a simpler system', 'Rules, SQL, or a dashboard may get you most of the way there.'];
-    }
-    if (v.target_quality <= 1) {
-      return ['No clear target yet', 'Before choosing a model, decide what success actually means and how to measure it.'];
-    }
-    if (v.distribution_stability <= 1 && v.feedback_loop <= 1) {
-      return ['Hard to trust over time', 'The data changes a lot and you will rarely see whether predictions were right.'];
-    }
-    if (p >= 0.78) {
-      return ['A real prediction problem', 'ML looks reasonable here. Start simple and make it beat a boring baseline.'];
-    }
-    if (p >= 0.55) {
-      return ['Worth a small experiment', 'ML may help, but you should compare it with a simple baseline first.'];
-    }
-    if (p >= 0.35) {
-      return ['Could go either way', 'Try the simple version first. You may find that you do not need ML.'];
-    }
-    return ['Probably not an ML problem', 'This looks more like rules, analytics, or ordinary software.'];
   }
 
-  function verdictFor(p) {
-    if (p >= 0.78) return ['PROBABLY YES', 'ML looks worth trying.', 'You have a repeated prediction problem, a measurable target, and enough reason to learn from past data. Start with a simple baseline.'];
-    if (p >= 0.55) return ['MAYBE YES', 'ML could be useful.', 'There is enough here to test it, but not enough to skip a simpler approach.'];
-    if (p >= 0.35) return ['MAYBE', 'Try the simple solution first.', 'Build the rule, SQL query, or basic regression first. Then see what is still missing.'];
-    return ['PROBABLY NO', 'You probably do not need ML.', 'A rule, calculation, dashboard, or normal software may solve this more clearly and cheaply.'];
+  function centeredContributions(values) {
+    return ENGINE.FEATURES.map(name => ({
+      name, value: values[name], contribution: MODEL.coefficients[name] * (values[name] - 2)
+    })).sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
   }
 
-  function nextStepFor(p, v) {
-    if (v.target_quality <= 1) return '<strong>Try this first:</strong> Write down exactly what you want to predict and how you will know whether a prediction was right.';
-    if (v.sql_sufficiency >= 3) return '<strong>Try this first:</strong> Build the SQL, dashboard, or calculation. Only add ML if there is a clear gap left.';
-    if (v.rule_solution >= 3) return '<strong>Try this first:</strong> Build the rule based version and measure how well it works.';
-    if (v.distribution_stability <= 1) return '<strong>Try this first:</strong> Test on later time periods, not just a random split, and decide how you will notice drift.';
-    if (p >= 0.55) return '<strong>Try this first:</strong> Use a simple baseline such as logistic regression, linear regression, or a small tree.';
-    return '<strong>Try this first:</strong> Describe the decision, the target, and the simplest non-ML solution in one paragraph.';
-  }
-
-  function renderEvidence(values) {
-    const cs = contributions(values).sort((a, b) => Math.abs(b.centered) - Math.abs(a.centered));
-    const positives = cs.filter(x => x.centered > 0.03).slice(0, 4);
-    const negatives = cs.filter(x => x.centered < -0.03).slice(0, 4);
-    const maxAbs = Math.max(...cs.map(x => Math.abs(x.centered)), 0.01);
-
-    const make = (x, negative = false) => {
-      const width = Math.max(8, Math.round(Math.abs(x.centered) / maxAbs * 100));
-      const note = negative ? x.meta.negative : x.meta.positive;
-      return `<div class="evidence-item ${negative ? 'negative' : ''}"><div class="evidence-head"><b>${x.meta.label}</b><span>${x.centered > 0 ? '+' : ''}${x.centered.toFixed(2)}</span></div><div class="evidence-bar"><i style="width:${width}%"></i></div><div class="evidence-note">${note}</div></div>`;
+  function renderContributions(values) {
+    const entries = centeredContributions(values);
+    const maxAbs = Math.max(...entries.map(x => Math.abs(x.contribution)), 0.01);
+    const make = entry => {
+      const negative = entry.contribution < 0;
+      const width = Math.max(2, Math.abs(entry.contribution) / maxAbs * 100);
+      return '<div class="evidence-item' + (negative ? ' negative' : '') + '">' +
+        '<div class="evidence-head"><b>' + LABELS[entry.name] + '</b><span>' +
+        (negative ? '' : '+') + entry.contribution.toFixed(3) + '</span></div>' +
+        '<div class="evidence-bar"><i style="width:' + width + '%"></i></div>' +
+        '<div class="evidence-note">Answer ' + entry.value + ' compared with the reference answer 2; change in model log-odds.</div></div>';
     };
-
-    $('#forEvidence').innerHTML = positives.length ? positives.map(x => make(x)).join('') : '<p class="tiny">Nothing strongly pushed the result toward ML.</p>';
-    $('#againstEvidence').innerHTML = negatives.length ? negatives.map(x => make(x, true)).join('') : '<p class="tiny">Nothing strongly pushed the result away from ML.</p>';
+    const positive = entries.filter(x => x.contribution > 0);
+    const negative = entries.filter(x => x.contribution < 0);
+    $('#forEvidence').innerHTML = positive.length ? positive.map(make).join('') : '<p class="tiny">No positive contribution relative to the reference answers.</p>';
+    $('#againstEvidence').innerHTML = negative.length ? negative.map(make).join('') : '<p class="tiny">No negative contribution relative to the reference answers.</p>';
   }
 
   function equation(values) {
-    const parts = MODEL.features.map(name => `${MODEL.coefficients[name].toFixed(3)} x ${values[name]}  // ${FEATURES[name].label}`);
-    return `z = ${MODEL.intercept.toFixed(3)}\n  + ${parts.join('\n  + ')}\n\nP(ML) = 1 / (1 + exp(-z))`;
+    const reference = Object.fromEntries(ENGINE.FEATURES.map(name => [name, 2]));
+    const baseline = ENGINE.rawScore(reference, MODEL);
+    const parts = ENGINE.FEATURES.map(name =>
+      MODEL.coefficients[name].toFixed(6) + ' * (' + values[name] + ' - 2)  // ' + LABELS[name]);
+    return 'Reference logit (all answers = 2): ' + baseline.toFixed(6) +
+      '\n\nz = reference logit + centered contributions\n  = ' + baseline.toFixed(6) +
+      '\n  + ' + parts.join('\n  + ') +
+      '\n  = ' + ENGINE.rawScore(values, MODEL).toFixed(6) +
+      '\n\nSynthetic model score = sigmoid(z)\n  = ' + ENGINE.syntheticScore(values, MODEL).toFixed(9) +
+      '\n\nThis is not a calibrated probability of project success.\nContributions explain the fitted score, not causal effects or policy gates.';
   }
 
   function updateUrl(values) {
     const params = new URLSearchParams();
-    MODEL.features.forEach(name => params.set(name, String(values[name])));
-    try { history.replaceState(null, '', `${location.pathname}?${params.toString()}#result`); } catch (_) {}
+    for (const name of ENGINE.FEATURES) params.set(name, String(values[name]));
+    try { history.replaceState(null, '', location.pathname + '?' + params.toString() + '#resultSection'); } catch (_) {}
+  }
+
+  function shareText(record) {
+    const copy = STATE_COPY[record.decision.state];
+    return 'Should I use ML?\n' + copy.status + '\n' + copy.title +
+      '\nNext step: ' + copy.next +
+      '\nSupervised prediction triage. Offline evaluation only; this does not authorize deployment.' +
+      '\nPolicy ' + record.decision.policy_version + '. Synthetic diagnostic score: ' +
+      record.decision.synthetic_score.toFixed(6) + '; not validated on real project outcomes.\n' + location.href;
+  }
+
+  function render(values, scroll = true) {
+    let decision;
+    try {
+      decision = ENGINE.evaluate(values, MODEL);
+    } catch (error) {
+      const missing = ENGINE.FEATURES.filter(name => !Object.prototype.hasOwnProperty.call(values, name));
+      clearResult(missing.length
+        ? 'Answer all ten questions. Still needed: ' + missing.map(name => LABELS[name]).join(', ') + '.'
+        : 'One or more answers is invalid. Choose one option for each question and check again.');
+      if (scroll) formError.focus();
+      return;
+    }
+    const copy = STATE_COPY[decision.state];
+    formError.classList.add('hidden');
+    formError.textContent = '';
+    $('#stamp').textContent = copy.status;
+    $('#verdictTitle').textContent = copy.title;
+    $('#verdictCopy').textContent = copy.copy;
+    $('#nextStep').textContent = copy.next;
+    $('#policyVersion').textContent = 'Policy ' + decision.policy_version;
+    $('#primaryReason').textContent = REASON_COPY[decision.reasons[0]];
+    appendList('#reasonList', decision.reasons.map(code => REASON_COPY[code]), '');
+    appendList('#warningList', decision.warnings.map(code => WARNING_COPY[code]), 'No additional warnings under this policy. This does not establish real-world suitability.');
+    $('#probability').textContent = decision.synthetic_score.toFixed(6);
+    $('#meterFill').style.width = (decision.synthetic_score * 100) + '%';
+    $('#diagnosticSummary').textContent = 'Inspect the synthetic model score and its contributions';
+    $('#equation').textContent = equation(values);
+    renderContributions(values);
+    resultSection.dataset.state = decision.state;
+    resultSection.classList.remove('hidden');
+    updateUrl(values);
+    window.__lastDecision = {values: Object.assign({}, values), decision, title: copy.title};
+    if (scroll) resultSection.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
   function loadUrl() {
     const params = new URLSearchParams(location.search);
-    let found = false;
-    MODEL.features.forEach(name => {
-      const val = params.get(name);
-      if (val !== null && /^[0-4]$/.test(val)) {
-        const input = form.querySelector(`input[name="${name}"][value="${val}"]`);
-        if (input) { input.checked = true; found = true; }
-      }
-    });
-    return found;
+    if (!params.size) return;
+    const invalid = [...params.keys()].filter(name => !ENGINE.FEATURES.includes(name));
+    const values = {};
+    let invalidValue = false;
+    for (const name of ENGINE.FEATURES) {
+      const options = params.getAll(name);
+      if (options.length > 1) invalidValue = true;
+      if (options.length === 1 && /^[0-4]$/.test(options[0])) values[name] = Number(options[0]);
+      else if (options.length) invalidValue = true;
+    }
+    if (invalid.length || invalidValue) {
+      clearResult('This link contains invalid or duplicate answers. Choose all ten answers to continue.');
+      return;
+    }
+    setValues(values);
+    if (Object.keys(values).length !== ENGINE.FEATURES.length) {
+      clearResult('This link is incomplete. Complete all ten answers before requesting a result.');
+      return;
+    }
+    render(values, false);
   }
 
-  function render(values, scroll = true) {
-    const p = probability(values);
-    const pct = Math.round(p * 100);
-    const [status, title, copy] = verdictFor(p);
-    const [summary, sentence] = pickSummary(p, values);
-    $('#stamp').textContent = status;
-    $('#probability').textContent = `${pct}%`;
-    $('#meterFill').style.width = `${pct}%`;
-    $('#verdictTitle').textContent = title;
-    $('#verdictCopy').textContent = copy;
-    $('#summary').textContent = summary;
-    $('#sentence').textContent = sentence;
-    $('#nextStep').innerHTML = nextStepFor(p, values);
-    $('#equation').textContent = equation(values);
-    renderEvidence(values);
-    resultSection.classList.remove('hidden');
-    updateUrl(values);
-    window.__lastVerdict = { values, p, pct, status, title, copy, summary, sentence };
-    if (scroll) resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    $('#exampleLabel').textContent = '';
+    render(valuesFromForm());
+  });
+  form.addEventListener('change', () => {
+    $('#exampleLabel').textContent = '';
+    if (window.__lastDecision) clearResult('Answers changed. Select Check to refresh the decision.');
+  });
+  $('#editBtn').addEventListener('click', () => quizSection.scrollIntoView({behavior: 'smooth'}));
 
-  form.addEventListener('submit', e => { e.preventDefault(); render(getValues()); });
-  $('#editBtn').addEventListener('click', () => quizSection.scrollIntoView({ behavior: 'smooth' }));
+  $('#counterexampleBtn').addEventListener('click', () => {
+    const values = Object.fromEntries(ENGINE.FEATURES.map(name => [name, MODEL.coefficients[name] > 0 ? 4 : 0]));
+    values.target_quality = 0;
+    setValues(values);
+    render(values);
+    $('#exampleLabel').textContent = 'Loaded example: undefined target with all other answers favoring the model score.';
+  });
+  $('#candidateBtn').addEventListener('click', () => {
+    const values = Object.fromEntries(ENGINE.FEATURES.map(name => [name, MODEL.coefficients[name] > 0 ? 3 : 1]));
+    setValues(values);
+    render(values);
+    $('#exampleLabel').textContent = 'Loaded illustrative example: clear target, available feedback and a gap beyond simple baselines.';
+  });
 
   $('#shareBtn').addEventListener('click', async () => {
-    const v = window.__lastVerdict;
-    if (!v) return;
-    const text = `Should I use ML?\n${v.pct}% chance ML is worth trying.\n${v.title}\n${location.href}`;
+    const record = window.__lastDecision;
+    if (!record) return;
+    const text = shareText(record);
     try {
       await navigator.clipboard.writeText(text);
       const button = $('#shareBtn');
-      const old = button.textContent;
       button.textContent = 'Copied';
-      setTimeout(() => { button.textContent = old; }, 1500);
-    } catch { window.prompt('Copy result:', text); }
-  });
-
-  $('#cardBtn').addEventListener('click', () => {
-    const v = window.__lastVerdict;
-    if (!v) return;
-    const canvas = $('#shareCanvas');
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#f2f2ee';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#111111';
-    ctx.fillRect(60, 58, 1080, 2);
-    ctx.font = '600 22px Helvetica, Arial, sans-serif';
-    ctx.fillText('SHOULD I USE ML?', 60, 104);
-    ctx.fillStyle = '#df4b24';
-    ctx.font = '500 150px Helvetica, Arial, sans-serif';
-    ctx.fillText(`${v.pct}%`, 55, 280);
-    ctx.fillStyle = '#111111';
-    ctx.font = '500 50px Helvetica, Arial, sans-serif';
-    wrapText(ctx, v.title, 60, 375, 1040, 58);
-    ctx.font = '600 18px Helvetica, Arial, sans-serif';
-    ctx.fillText(v.summary.toUpperCase(), 60, 535);
-    ctx.fillStyle = '#666660';
-    ctx.font = '16px Helvetica, Arial, sans-serif';
-    ctx.fillText('Ten questions about whether ML is worth trying.', 60, 580);
-    const a = document.createElement('a');
-    a.download = `should-i-use-ml-${v.pct}.png`;
-    a.href = canvas.toDataURL('image/png');
-    a.click();
+      setTimeout(() => { button.textContent = 'Copy result'; }, 1500);
+    } catch (_) { window.prompt('Copy result:', text); }
   });
 
   function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-    const words = text.split(' ');
     let line = '';
     let yy = y;
-    for (const word of words) {
-      const test = line ? `${line} ${word}` : word;
-      if (ctx.measureText(test).width > maxWidth && line) { ctx.fillText(line, x, yy); line = word; yy += lineHeight; }
-      else { line = test; }
+    for (const word of text.split(' ')) {
+      const test = line ? line + ' ' + word : word;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        ctx.fillText(line, x, yy); line = word; yy += lineHeight;
+      } else line = test;
     }
     if (line) ctx.fillText(line, x, yy);
+    return yy + lineHeight;
   }
+
+  $('#cardBtn').addEventListener('click', () => {
+    const record = window.__lastDecision;
+    if (!record) return;
+    const copy = STATE_COPY[record.decision.state];
+    const canvas = $('#shareCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#f2f2ee'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#111111'; ctx.fillRect(60, 58, 1080, 2);
+    ctx.font = '600 22px Helvetica, Arial, sans-serif'; ctx.fillText('SHOULD I USE ML?', 60, 104);
+    ctx.fillStyle = '#b23e20'; ctx.font = '600 22px Helvetica, Arial, sans-serif';
+    ctx.fillText(copy.status, 60, 166);
+    ctx.fillStyle = '#111111'; ctx.font = '500 50px Helvetica, Arial, sans-serif';
+    const nextY = wrapText(ctx, copy.title, 60, 240, 1040, 58);
+    ctx.font = '24px Helvetica, Arial, sans-serif';
+    wrapText(ctx, copy.next, 60, nextY + 32, 1040, 34);
+    ctx.fillStyle = '#555550'; ctx.font = '18px Helvetica, Arial, sans-serif';
+    ctx.fillText('Supervised prediction triage. Offline evaluation only.', 60, 550);
+    ctx.font = '16px Helvetica, Arial, sans-serif';
+    ctx.fillText('Policy ' + record.decision.policy_version + '. No validated forecast of project success.', 60, 585);
+    const link = document.createElement('a');
+    link.download = 'should-i-use-ml-' + record.decision.state + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
 
   const dialog = $('#aboutDialog');
   $('#aboutBtn').addEventListener('click', () => dialog.showModal());
   $('#closeDialog').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-
-  const m = MODEL.metrics;
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  const metrics = MODEL.metrics;
   $('#metrics').innerHTML = [
-    ['ROC AUC', m.roc_auc.toFixed(3)],
-    ['Accuracy', `${Math.round(m.accuracy_0_5 * 100)}%`],
-    ['Test cases', m.holdout_rows.toLocaleString()],
-  ].map(([k, v]) => `<div class="metric"><b>${v}</b><span>${k}</span></div>`).join('');
-
-  if (loadUrl()) render(getValues(), false);
+    ['Synthetic ROC AUC', metrics.roc_auc.toFixed(3)],
+    ['Synthetic accuracy', (metrics.accuracy_0_5 * 100).toFixed(1) + '%'],
+    ['Synthetic holdout rows', metrics.holdout_rows.toLocaleString()]
+  ].map(item => '<div class="metric"><b>' + item[1] + '</b><span>' + item[0] + '</span></div>').join('');
+  loadUrl();
 })();
 
 </script>

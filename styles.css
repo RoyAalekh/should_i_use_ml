@@ -121,7 +121,7 @@ dialog p { max-width: 610px; }
   .intro h1, .intro-copy, .intro-note { grid-column: 1; }
   .question { grid-template-columns: 1fr; gap: 24px; }
   .question legend b { margin-top: 12px; }
-  .choices { grid-column: 1; grid-row: auto; overflow-x: auto; }
+  .choices { grid-column: 1; grid-row: auto; grid-template-columns: repeat(5, minmax(140px, 1fr)); overflow-x: auto; }
   .choices label { min-width: 140px; }
   .score-block, .verdict-block, .summary-line { grid-template-columns: 1fr; gap: 24px; }
   .probability { margin-bottom: 14px; }
@@ -145,4 +145,29 @@ dialog p { max-width: 610px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .meter-fill { transition: none; }
+}
+
+/* The decision leads; the synthetic diagnostic is secondary. */
+.example-controls { padding: 0 0 32px; }
+.example-controls > p { max-width: 760px; color: var(--muted); }
+.example-controls button { margin: 0 8px 10px 0; }
+.form-error { border: 1px solid var(--accent); padding: 18px; color: #8b2e15; background: #fff7f2; }
+.policy-meta { color: var(--muted); font-size: 12px; margin: 18px 0; }
+.result .verdict-block { margin-top: 30px; }
+.summary-line p { margin: 0; }
+.decision-reasons, .decision-warnings { max-width: 850px; margin-top: 30px; }
+.decision-reasons h3, .decision-warnings h3 { font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; }
+.decision-reasons li, .decision-warnings li { margin: 12px 0; }
+.decision-warnings { color: #474742; }
+.next-step { margin-top: 35px; }
+.next-step p { max-width: 850px; margin: 8px 0 0; font-size: 18px; }
+.diagnostic { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 22px; }
+.diagnostic > summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+.diagnostic > p { max-width: 860px; font-size: 14px; color: var(--muted); }
+.diagnostic .score-block { margin-top: 28px; }
+.diagnostic .probability { font-size: clamp(36px, 6vw, 64px); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.diagnostic .evidence-grid { margin-top: 32px; }
+.diagnostic .math { margin-top: 30px; }
+@media (max-width: 620px) {
+  .example-controls button { display: block; width: 100%; margin-right: 0; }
 }
